@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>藥局 POS</title>
+<title>安麗藥師藥局 POS</title>
 <meta name="claude:search" content="藥局零售收銀系統，可掃條碼或點商品卡片結帳、管理商品庫存、批號與效期、進貨登錄、銷售紀錄與營業報表。蜜桃色背景上的白色圓角面板，左側選單、分類膠囊按鈕、商品卡片格與右側購物清單，電腦與平板都能使用。也稱為 POS、收銀機、進銷存系統。">
 <meta name="theme-color" content="#fdd3b5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -81,7 +81,7 @@ h1{font-size:28px;line-height:1.2;margin:0 0 18px;font-weight:600;letter-spacing
 </style>
 <div class="app">
 <aside>
-  <div class="logo" id="storeTitle"><b>安麗</b>藥局</div>
+  <div class="logo" id="storeTitle"><b>安麗</b>藥師藥局</div>
   <nav id="nav">
     <a href="#pos"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>收銀</a>
     <a href="#stock"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="3.7"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="3.7"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="3.7"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="3.7"/></svg>商品庫存</a>
@@ -343,7 +343,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='1.1';const VDATE='2026-12-11';
+const VERSION='1.2';const VDATE='2026-12-11';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -362,7 +362,7 @@ const DB={db:null,ok:false,
   del(s,id){return this.tx(s,os=>os.delete(id))},
   clear(s){return this.tx(s,os=>os.clear())}
 };
-const S={products:[],sales:[],moves:[],set:{key:'main',name:'安麗藥局',addr:'',tel:'',foot:'謝謝光臨，祝您健康',near:90,width:58,sample:false}};
+const S={products:[],sales:[],moves:[],set:{key:'main',name:'安麗藥師藥局',addr:'',tel:'',foot:'謝謝光臨，祝您健康',near:90,width:58,sample:false}};
 const saveSet=()=>DB.put('settings',S.set);
 const P=id=>S.products.find(p=>p.id===id);
 const stockOf=p=>p.batches.reduce((a,b)=>a+b.qty,0);
@@ -515,8 +515,8 @@ $('#repCsv').onclick=()=>{const L=[['單號','日期','時間','付款','品名'
 
 /* ---------- 設定與備份 ---------- */
 function renderSetup(){const s=S.set;$('#sname').value=s.name;$('#saddr').value=s.addr;$('#stel').value=s.tel;$('#sfoot').value=s.foot;$('#snear').value=s.near;$('#swidth').value=String(s.width);$('#dbInfo').textContent=`系統版本 ${VERSION}（${VDATE}）。目前共 ${S.products.length} 項商品、${S.sales.length} 筆銷售。${DB.ok?'':'（此瀏覽器無法保存資料）'}`}
-$('#ssave').onclick=async()=>{Object.assign(S.set,{name:$('#sname').value.trim()||'安麗藥局',addr:$('#saddr').value.trim(),tel:$('#stel').value.trim(),foot:$('#sfoot').value.trim(),near:Math.max(1,Math.round(num($('#snear').value))||90),width:+$('#swidth').value});await saveSet();applyName();toast('設定已儲存')};
-function applyName(){const n=[...S.set.name],k=n.length>2?n.length-2:n.length;$('#storeTitle').innerHTML=`<b>${esc(n.slice(0,k).join(''))}</b>${esc(n.slice(k).join(''))}`;document.title=S.set.name+'｜POS'}
+$('#ssave').onclick=async()=>{Object.assign(S.set,{name:$('#sname').value.trim()||'安麗藥師藥局',addr:$('#saddr').value.trim(),tel:$('#stel').value.trim(),foot:$('#sfoot').value.trim(),near:Math.max(1,Math.round(num($('#snear').value))||90),width:+$('#swidth').value});await saveSet();applyName();toast('設定已儲存')};
+function applyName(){const n=[...S.set.name],k=n.length>4?2:(n.length>2?n.length-2:n.length);$('#storeTitle').innerHTML=`<b>${esc(n.slice(0,k).join(''))}</b>${esc(n.slice(k).join(''))}`;document.title=S.set.name+'｜POS'}
 $('#bExp').onclick=()=>saveFile(`POS備份_${todayS()}.json`,JSON.stringify({app:'pharmacy-pos',v:1,at:new Date().toISOString(),products:S.products,sales:S.sales,moves:S.moves,settings:S.set}),'application/json');
 $('#bImpBtn').onclick=()=>$('#bImp').click();
 $('#bImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){return toast('檔案格式不正確')}if(d.app!=='pharmacy-pos')return toast('這不是本系統的備份檔');if(!await ask(`用備份（${esc((d.at||'').slice(0,10))}，${d.products.length} 項商品、${d.sales.length} 筆銷售）取代目前所有資料？`,'還原',true))return;await wipe();S.products=d.products;S.sales=d.sales;S.moves=d.moves||[];S.set=Object.assign(S.set,d.settings,{key:'main'});await DB.put('products',S.products);await DB.put('sales',S.sales);await DB.put('moves',S.moves);await saveSet();applyName();toast('已還原');rerender()};
@@ -544,7 +544,7 @@ setTimeout(checkUpdate,5000);setInterval(checkUpdate,10*60*1000);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden){closeModal();return}if(e.key==='Enter'&&!modal.hidden&&document.activeElement===$('#rC')){e.preventDefault();closeModal();return}if(e.key==='F2'){e.preventDefault();location.hash='pos';setTimeout(()=>scan.focus(),0)}if(e.key==='F9'&&view==='pos'&&modal.hidden){e.preventDefault();checkout()}});
 (async()=>{await DB.open();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const[pr,sa,mo,se]=await Promise.all(['products','sales','moves','settings'].map(s=>DB.all(s).catch(()=>[])));S.products=pr;S.sales=sa;S.moves=mo;const st=se.find(x=>x.key==='main');
-  if(st){Object.assign(S.set,st);if(S.set.name==='我的藥局'){S.set.name='安麗藥局';await saveSet()}}else{await saveSet();if(!pr.length)await loadSample()}
+  if(st){Object.assign(S.set,st);if(S.set.name==='我的藥局'||S.set.name==='安麗藥局'){S.set.name='安麗藥師藥局';await saveSet()}}else{await saveSet();if(!pr.length)await loadSample()}
   applyName();tick();setInterval(tick,15000);route()})();
 }
 </script>
