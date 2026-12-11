@@ -10,6 +10,8 @@ if [ -z "$(git status --porcelain)" ]; then
 fi
 
 VER=$(sed -n 's/.*"version":"\([^"]*\)".*/\1/p' version.json)
+# 讓程式裡的版本號自動跟 version.json 一致，避免「立即更新」一直跳出來
+sed -i '' "s/const VERSION='[^']*'/const VERSION='${VER}'/" index.html
 NOTE=$(awk '/^### /{f=1;next} f&&/^- /{sub(/^- /,"");print;exit}' 更新紀錄.md)
 MSG="${VER} ${NOTE}"
 
