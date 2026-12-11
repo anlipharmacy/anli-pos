@@ -1,6 +1,6 @@
 // 安麗藥局 POS 離線快取：有網路時一律抓最新版，斷網時用上次的版本
 const CACHE='anli-pos';
-const FILES=['./','index.html','manifest.webmanifest','icon.svg'];
+const FILES=['./','index.html','fb.js','manifest.webmanifest','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',e=>{

@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && myEmail() == 'yitien28@gmail.com'; }
+    function hasUser() { return signedIn() && exists(/databases/$(db)/documents/users/$(myEmail())); }
+    function myRole() { return get(/databases/$(db)/documents/users/$(myEmail())).data.role; }
+    function isMember() { return isOwner() || hasUser(); }
+    function isAdmin() { return isOwner() || (hasUser() && myRole() == 'admin'); }
+    function isStaff() { return isAdmin() || (hasUser() && myRole() == 'staff'); }
+
+    match /users/{email} {
+      allow read: if isAdmin() || (signedIn() && email == myEmail());
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+    match /{col}/{id} {
+      allow read: if col in ['products', 'sales', 'moves', 'suppliers', 'receipts'] && isMember();
+      allow write: if col in ['products', 'sales', 'moves', 'suppliers', 'receipts'] && isStaff();
+    }
+  }
+}

@@ -89,8 +89,9 @@ h1{font-size:28px;line-height:1.2;margin:0 0 18px;font-weight:600;letter-spacing
     <a href="#sales"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>銷售紀錄<span class="badge" id="todayCnt" hidden></span></a>
     <a href="#report"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>報表</a>
     <a href="#setup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</a>
+    <a href="#out" class="navout"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>登出</a>
   </nav>
-  <div class="side-foot"><span id="cDate"></span><b id="cTime"></b></div>
+  <div class="side-foot"><span id="cDate"></span><b id="cTime"></b><small id="meName" style="display:block;margin-top:8px;overflow:hidden;text-overflow:ellipsis"></small></div>
 </aside>
 <div class="content">
 
@@ -235,8 +236,8 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
   <div class="bar">
     <input id="pq" placeholder="搜尋品名、條碼、規格">
     <select id="pcat" style="flex:0 1 180px"></select>
-    <button class="pri" id="addProd">＋ 新增商品</button>
-    <button id="impCsvBtn">匯入 CSV</button><input type="file" id="impCsv" accept=".csv,text/csv" hidden>
+    <button class="pri w" id="addProd">＋ 新增商品</button>
+    <button id="impCsvBtn" class="w">匯入 CSV</button><input type="file" id="impCsv" accept=".csv,text/csv" hidden>
     <button id="expCsv">匯出 CSV</button>
   </div>
   <div class="chips bar" id="pfilter"></div>
@@ -310,9 +311,10 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
     </div>
     <div class="card sec">
       <h2>備份與資料</h2>
-      <p class="mute" style="margin-top:0">資料存在這台設備的瀏覽器裡。建議每天打烊後匯出一次備份，並存到雲端硬碟或隨身碟。清除瀏覽器資料會讓資料消失。</p>
+      <p class="mute" style="margin-top:0">資料存在雲端（Google Firebase），登入的電腦會自動同步。建議每週匯出一次備份，存到 Mac 或隨身碟。</p>
       <div style="display:grid;gap:8px">
         <button id="bExp">匯出完整備份（JSON）</button>
+        <button id="bMig">上傳這台電腦的舊資料到雲端</button>
         <button id="bImpBtn">從備份還原</button><input type="file" id="bImp" accept=".json,application/json" hidden>
         <button id="bSample">載入範例資料</button>
         <button id="bClear" class="danger">清除全部資料</button>
@@ -323,6 +325,12 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">廠商</h2><button class="pri" id="supAdd">＋ 新增廠商</button></div>
       <div class="scroll" id="supList" style="margin-top:10px"></div>
     </div>
+    <div class="card sec" style="grid-column:1/-1">
+      <h2>使用者</h2>
+      <p class="mute" style="margin-top:0;font-size:14px">只有名單裡的 Gmail 能登入。櫃台：結帳、進貨、商品；家人：只能看庫存、銷售與報表；管理者：全部功能（含設定）。</p>
+      <div class="bar"><input id="uEmail" placeholder="新增 Gmail" inputmode="email" autocomplete="off"><select id="uRole" style="flex:0 1 170px"><option value="staff">櫃台</option><option value="viewer">家人（只能看）</option><option value="admin">管理者</option></select><button class="pri" id="uAdd">加入</button></div>
+      <div class="scroll" id="userList"></div>
+    </div>
   </div>
 </div></section>
 </div>
@@ -331,6 +339,10 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
 <style>
 .modal{position:fixed;inset:0;background:rgba(40,25,15,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal[hidden]{display:none}
+.gate{position:fixed;inset:0;background:var(--page);display:flex;align-items:center;justify-content:center;z-index:80;padding:16px}.gate[hidden]{display:none}
+.gbox{background:var(--app);border-radius:26px;padding:34px 28px;width:min(420px,100%);text-align:center;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.12)}
+.glogo{font-size:26px;font-weight:700}.glogo b{color:var(--brand)}.gbox p{margin:0;line-height:1.6}.gbox button{min-height:52px}
+nav a[hidden]{display:none}body.ro .w{display:none!important}
 .mbox{background:var(--app);border-radius:26px;width:min(640px,100%);max-height:90vh;overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .mbox h3{margin:0 0 14px;font-size:21px;font-weight:600}
 .mact{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
@@ -344,10 +356,12 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .rcpt{border:0;padding:0;margin:0}@page{margin:2mm}}
 </style>
+<div class="gate" id="gate"><div class="gbox"><div class="glogo"><b>安麗</b>藥師藥局</div><p id="gMsg">連線中…</p><button class="pri" id="gIn" hidden>使用 Google 帳號登入</button><button id="gOut" hidden>換一個帳號</button></div></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div id="printArea"></div>
 <video id="camVid" hidden playsinline></video>
 
+<script src="fb.js"></script>
 <script>
 {
 /* ---------- 基本工具 ---------- */
@@ -363,7 +377,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='1.6';const VDATE='2026-12-11';
+const VERSION='2.0';const VDATE='2026-12-11';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -373,22 +387,32 @@ const CICON={
  '其他':['#efefed','#8a8a85','<circle cx="7" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/>']};
 const tile=cat=>{const c=CICON[cat]||CICON['其他'];return`<div class="tile" style="background:${c[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="${c[1]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${c[2]}</svg></div>`};
 
-/* ---------- 資料庫（IndexedDB） ---------- */
-const DB={db:null,ok:false,
-  async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('pharmacy-pos',2);r.onupgradeneeded=()=>{const d=r.result;['products','sales','moves','suppliers','receipts'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})});if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'key'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});this.ok=true}catch(e){this.ok=false}},
-  all(s){if(!this.ok)return Promise.resolve([]);return new Promise((res,rej)=>{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
-  tx(s,fn){if(!this.ok)return Promise.resolve();return new Promise((res,rej)=>{const t=this.db.transaction(s,'readwrite');fn(t.objectStore(s));t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}).catch(e=>toast('儲存失敗：'+e))},
-  put(s,objs){return this.tx(s,os=>[].concat(objs).forEach(o=>os.put(o)))},
-  del(s,id){return this.tx(s,os=>os.delete(id))},
-  clear(s){return this.tx(s,os=>os.clear())}
+/* ---------- 雲端資料庫（Firebase） ---------- */
+const FB_CONFIG={apiKey:"AIzaSyALfY7dfjqvqjW8n6GCp-1FsfOe0420fNc",authDomain:"anli-pos.firebaseapp.com",projectId:"anli-pos",storageBucket:"anli-pos.firebasestorage.app",messagingSenderId:"744092185250",appId:"1:744092185250:web:1a2ecbdc48e18c87d8ddfb"};
+const OWNER='yitien28@gmail.com';
+const COLS=['products','sales','moves','suppliers','receipts'];
+const errMsg=e=>e&&e.code==='permission-denied'?'沒有權限':(e&&(e.code||e.message))||String(e);
+const clone=o=>JSON.parse(JSON.stringify(o));
+let me={email:'',role:''};
+const DB={ok:true,fs:null,
+  ref(s,id){return FB.doc(this.fs,s,String(id))},
+  put(s,objs){objs=[].concat(objs).filter(Boolean);for(let i=0;i<objs.length;i+=400){const b=FB.writeBatch(this.fs);objs.slice(i,i+400).forEach(o=>b.set(this.ref(s,s==='settings'?o.key:o.id),clone(o)));b.commit().catch(e=>toast('儲存失敗：'+errMsg(e)))}upsert(s,objs);return Promise.resolve()},
+  del(s,id){if(S[s])S[s]=S[s].filter(x=>x.id!==id);FB.deleteDoc(this.ref(s,id)).catch(e=>toast('刪除失敗：'+errMsg(e)));return Promise.resolve()},
+  async clear(s){const q=await FB.getDocs(FB.collection(this.fs,s));const ids=q.docs.map(d=>d.id);for(let i=0;i<ids.length;i+=400){const b=FB.writeBatch(this.fs);ids.slice(i,i+400).forEach(id=>b.delete(this.ref(s,id)));await b.commit()}},
+  /* 庫存異動一律用交易：先向雲端讀最新庫存再改，兩台電腦同時操作也不會算錯 */
+  async tx(ids,fn){ids=[...new Set(ids)].filter(Boolean);
+    if(navigator.onLine){try{let out;await FB.runTransaction(this.fs,async t=>{const PM={};for(const id of ids){const d=await t.get(this.ref('products',id));if(d.exists())PM[id]=d.data();else if(P(id))PM[id]=clone(P(id))}const w=fn(PM)||{};for(const id in PM)t.set(this.ref('products',id),clone(PM[id]));for(const k in w)w[k].forEach(o=>t.set(this.ref(k,o.id),clone(o)));out={PM,w}});upsert('products',Object.values(out.PM));for(const k in out.w)upsert(k,out.w[k]);return out}catch(e){if(e&&e.code==='permission-denied'){toast('儲存失敗：沒有權限');throw e}console.warn('交易失敗，改用一般寫入',e)}}
+    const PM={};ids.forEach(id=>{if(P(id))PM[id]=clone(P(id))});const w=fn(PM)||{};this.put('products',Object.values(PM));for(const k in w)this.put(k,w[k]);return{PM,w}}
 };
-const S={products:[],sales:[],moves:[],suppliers:[],receipts:[],set:{key:'main',name:'安麗藥師藥局',addr:'',tel:'',foot:'謝謝光臨，祝您健康',near:90,width:58,sample:false}};
+function upsert(s,objs){const A=S[s];if(!Array.isArray(A))return;for(const o of[].concat(objs)){const i=A.findIndex(x=>x.id===o.id);if(i>=0)A[i]=o;else A.push(o)}}
+const S={products:[],sales:[],moves:[],suppliers:[],receipts:[],users:[],hasSet:false,set:{key:'main',name:'安麗藥師藥局',addr:'',tel:'',foot:'謝謝光臨，祝您健康',near:90,width:58,sample:false}};
 const saveSet=()=>DB.put('settings',S.set);
 const P=id=>S.products.find(p=>p.id===id);
 const stockOf=p=>p.batches.reduce((a,b)=>a+b.qty,0);
 const nearestExp=p=>p.batches.filter(b=>b.qty>0&&b.exp).map(b=>b.exp).sort()[0]||'';
 function expTag(exp){if(!exp)return'<span class="mute">—</span>';const d=daysTo(exp);if(d<0)return`<span class="tag w">${esc(exp)} 已過期</span>`;if(d<=S.set.near)return`<span class="tag a">${esc(exp)}（${d}天）</span>`;return`<span class="num">${esc(exp)}</span>`}
-function addMove(pid,type,qty,lot,note){const m={id:uid(),ts:Date.now(),pid,type,qty,lot:lot||'',note:note||''};S.moves.push(m);return m}
+function mkMove(pid,type,qty,lot,note){return{id:uid(),ts:Date.now(),pid,type,qty,lot:lot||'',note:note||''}}
+const addMove=mkMove;
 
 /* ---------- 介面元件 ---------- */
 let toastT;
@@ -406,11 +430,14 @@ function parseCSV(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');
 
 /* ---------- 導覽 ---------- */
 const VIEWS=['pos','stock','receive','sales','report','setup'];let view='pos';
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'pos';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));({pos:renderPOS,stock:renderProducts,receive:renderRecv,sales:renderSales,report:renderReport,setup:renderSetup})[view]();renderBanners();updateBadge();$('.content').scrollTop=0;if(view==='pos'&&matchMedia('(min-width:901px)').matches)setTimeout(()=>scan.focus(),0)}
+const ROLE_VIEWS={admin:VIEWS,staff:['pos','stock','receive','sales','report'],viewer:['stock','sales','report']};
+const canSee=v=>(ROLE_VIEWS[me.role]||[]).includes(v);
+function applyRole(){document.body.classList.toggle('ro',me.role==='viewer');document.querySelectorAll('#nav a').forEach(a=>{const v=a.getAttribute('href').slice(1);if(VIEWS.includes(v))a.hidden=!canSee(v)});$('#meName').textContent=me.email}
+function route(){let h=location.hash.slice(1);if(h==='out'){history.replaceState(null,'','#'+view);ask('要登出嗎？','登出').then(y=>y&&window.__out&&window.__out());return}view=canSee(h)?h:(ROLE_VIEWS[me.role]||VIEWS)[0];document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));({pos:renderPOS,stock:renderProducts,receive:renderRecv,sales:renderSales,report:renderReport,setup:renderSetup})[view]();renderBanners();updateBadge();$('.content').scrollTop=0;if(view==='pos'&&matchMedia('(min-width:901px)').matches)setTimeout(()=>scan.focus(),0)}
 addEventListener('hashchange',route);
 function tick(){const d=new Date();$('#cDate').textContent=`${ymd(d)}　週${'日一二三四五六'[d.getDay()]}`;$('#cTime').textContent=hm(d)}
 function updateBadge(){const n=S.sales.filter(s=>!s.voided&&ymd(new Date(s.ts))===todayS()).length;const b=$('#todayCnt');b.hidden=!n;b.textContent=n}
-function renderBanners(){let h='';if(!DB.ok)h+=`<div class="banner w">⚠ 這個瀏覽器不能保存資料，重新整理後會消失。請用 Chrome 或 Edge 開啟正式版檔案。</div>`;if(S.set.sample)h+=`<div class="banner">目前是範例資料，可以先試用。正式使用前，到「設定」清除全部資料再建立商品。<button id="goSetup">前往設定</button></div>`;const low=S.products.filter(p=>p.active!==false&&stockOf(p)<=(p.safety||0)).length,exp=S.products.filter(p=>p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<=S.set.near)).length;if(low||exp)h+=`<div class="banner">${low?`低庫存 <b>${low}</b> 項`:''}${low&&exp?'　':''}${exp?`近效期或過期 <b>${exp}</b> 項`:''}<button id="goStock">查看</button></div>`;$('#banners').innerHTML=h;const g=$('#goSetup');g&&(g.onclick=()=>location.hash='setup');const s=$('#goStock');s&&(s.onclick=()=>{pFilter=low?'low':'exp';location.hash='stock'})}
+function renderBanners(){let h='';if(!DB.ok)h+=`<div class="banner w">⚠ 這個瀏覽器不能保存資料，重新整理後會消失。請用 Chrome 或 Edge 開啟正式版檔案。</div>`;if(S.set.sample)h+=`<div class="banner">目前是範例資料，可以先試用。正式使用前，到「設定」清除全部資料再建立商品。${me.role==='admin'?'<button id="goSetup">前往設定</button>':''}</div>`;const low=S.products.filter(p=>p.active!==false&&stockOf(p)<=(p.safety||0)).length,exp=S.products.filter(p=>p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<=S.set.near)).length;if(low||exp)h+=`<div class="banner">${low?`低庫存 <b>${low}</b> 項`:''}${low&&exp?'　':''}${exp?`近效期或過期 <b>${exp}</b> 項`:''}<button id="goStock">查看</button></div>`;$('#banners').innerHTML=h;const g=$('#goSetup');g&&(g.onclick=()=>location.hash='setup');const s=$('#goStock');s&&(s.onclick=()=>{pFilter=low?'low':'exp';location.hash='stock'})}
 
 /* ---------- 收銀 ---------- */
 let cart=[],payM='現金',hlIdx=0,held=null,gCat='',gShow=60;const addQ={};
@@ -451,12 +478,11 @@ function allocate(p,qty){const alloc=[];let left=qty;const bs=p.batches.filter(b
 async function checkout(){if(!cart.length)return;const t=totals();if(payM==='現金'){const r=num($('#recv').value);if(r&&r<t.total)return toast('實收金額不足')}
   const warns=[];for(const c of cart){const p=P(c.pid);if(!p)continue;const s=sellable(p);if(c.qty>s){const ex=p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<0);warns.push(`${esc(c.name)}：可售 ${s}，要賣 ${c.qty}${ex?'（有過期品不會被扣用）':''}`)}}
   if(warns.length&&!await ask('以下商品庫存不足，結帳後會記為負庫存：<br>'+warns.join('<br>'),'仍要結帳'))return;
-  const now=new Date(),no=nextNo();
-  const items=cart.map(c=>{const p=P(c.pid);const alloc=p?allocate(p,c.qty):[];return{pid:c.pid,name:c.name,spec:c.spec,price:c.price,cost:p?p.cost||0:c.cost,qty:c.qty,disc:c.disc,cat:p?p.cat:'其他',alloc}});
-  const recv=payM==='現金'?(num($('#recv').value)||t.total):t.total;
-  const sale={id:uid(),no,ts:now.getTime(),items,sub:t.sub,od:t.od,total:t.total,pay:payM,recv,change:recv-t.total,voided:false};
-  S.sales.push(sale);const mv=items.map(i=>addMove(i.pid,'銷售',-i.qty,i.alloc.map(a=>a.lot).filter(Boolean).join(','),sale.no));
-  await DB.put('sales',sale);await DB.put('products',items.map(i=>P(i.pid)).filter(Boolean));await DB.put('moves',mv);
+  const now=new Date(),no=nextNo(),lines=cart.map(c=>({...c}));
+  const recv=payM==='現金'?(num($('#recv').value)||t.total):t.total;let sale;
+  try{const{w}=await DB.tx(lines.map(c=>c.pid),PM=>{const items=lines.map(c=>{const p=PM[c.pid];const alloc=p?allocate(p,c.qty):[];return{pid:c.pid,name:c.name,spec:c.spec,price:c.price,cost:p?p.cost||0:c.cost,qty:c.qty,disc:c.disc,cat:p?p.cat:'其他',alloc}});
+    const sl={id:uid(),no,ts:now.getTime(),items,sub:t.sub,od:t.od,total:t.total,pay:payM,recv,change:recv-t.total,voided:false};
+    return{sales:[sl],moves:items.map(i=>mkMove(i.pid,'銷售',-i.qty,i.alloc.map(a=>a.lot).filter(Boolean).join(','),no))}});sale=w.sales[0]}catch(e){return}
   cart=[];$('#odv').value='';$('#recv').value='';renderCart();renderGrid();renderBanners();updateBadge();showReceipt(sale,true)}
 $('#checkout').onclick=checkout;
 
@@ -470,7 +496,7 @@ async function camScan(){let stream,stop=false;try{stream=await navigator.mediaD
 
 /* ---------- 商品庫存 ---------- */
 let pFilter='all',pShow=200;
-function prodRow(p){const st=stockOf(p),low=st<=(p.safety||0);return`<tr><td class="pname"><b>${esc(p.name)}</b><small>${esc(p.spec||'')}</small></td><td class="num" style="text-align:left">${esc(p.barcode||'—')}</td><td>${esc(p.cat)}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${low?`<span class="tag w">${st}</span>`:st}</td><td>${expTag(nearestExp(p))}</td><td><button data-e="${esc(p.id)}">編輯</button></td></tr>`}
+function prodRow(p){const st=stockOf(p),low=st<=(p.safety||0);return`<tr><td class="pname"><b>${esc(p.name)}</b><small>${esc(p.spec||'')}</small></td><td class="num" style="text-align:left">${esc(p.barcode||'—')}</td><td>${esc(p.cat)}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${low?`<span class="tag w">${st}</span>`:st}</td><td>${expTag(nearestExp(p))}</td><td><button class="w" data-e="${esc(p.id)}">編輯</button></td></tr>`}
 function filteredProducts(){const q=$('#pq').value.trim().toLowerCase(),cat=$('#pcat').value;return S.products.filter(p=>{if(cat&&p.cat!==cat)return false;if(q&&!(p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)||(p.spec||'').toLowerCase().includes(q)))return false;if(pFilter==='low')return stockOf(p)<=(p.safety||0);if(pFilter==='exp')return p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<=S.set.near);if(pFilter==='expired')return p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<0);if(pFilter==='off')return p.active===false;return p.active!==false}).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'))}
 function renderProducts(){const sel=$('#pcat');if(!sel.options.length)sel.innerHTML='<option value="">全部分類</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
   const act=S.products.filter(p=>p.active!==false);const F=[['all','全部',act.length],['low','低庫存',act.filter(p=>stockOf(p)<=(p.safety||0)).length],['exp','近效期',act.filter(p=>p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<=S.set.near)).length],['expired','已過期',act.filter(p=>p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<0)).length],['off','已停售',S.products.length-act.length]];
@@ -547,15 +573,12 @@ $('#rsave').onclick=async()=>{const sup=SUP(rSup);if(!sup)return toast('請先�
   for(const[i,l]of rLines.entries()){if(Math.round(num(l.qty))<=0)return toast(`第 ${i+1} 項「${lineP(l)?.name||''}」請填數量`)}
   const noCost=rLines.filter(l=>!num(l.cost)).length;
   if(!await ask(`確認入庫？<br>廠商：${esc(sup.name)}<br>共 ${rLines.length} 項，合計 <b>${money(rTotal())}</b>${noCost?`<br>⚠ 有 ${noCost} 項沒填進價`:''}`,'確認入庫'))return;
-  const date=$('#rdate').value||todayS(),no=nextPNo(date),items=[],ch=[],mv=[];
-  for(const l of rLines){let p;if(l.np){p=l.np;if(!S.products.some(x=>x.id===p.id))S.products.push(p)}else p=P(l.pid);if(!p)continue;
-    const qty=Math.round(num(l.qty)),cost=num(l.cost),lot=String(l.lot).trim(),exp=l.exp;
-    const b=p.batches.find(x=>x.lot===lot&&x.exp===exp);if(b)b.qty+=qty;else p.batches.push({lot,exp,qty});if(cost)p.cost=cost;
-    items.push({pid:p.id,name:p.name,spec:p.spec||'',lot,exp,qty,cost,isNew:!!l.np});if(!ch.includes(p))ch.push(p);mv.push(addMove(p.id,'進貨',qty,lot,no+' '+sup.name))}
-  const paid=$('#rpaid').checked;
-  const r={id:uid(),no,ts:Date.now(),date,sid:sup.id,sname:sup.name,ref:$('#rref').value.trim(),items,total:Math.round(items.reduce((a,i)=>a+i.qty*i.cost,0)),paid,paidDate:paid?todayS():'',voided:false};
-  S.receipts.push(r);await DB.put('products',ch);await DB.put('moves',mv);await DB.put('receipts',r);
-  rLines=[];$('#rref').value='';toast(`進貨單 ${no} 已入庫，共 ${items.length} 項`);renderRecv();renderBanners()};
+  const date=$('#rdate').value||todayS(),no=nextPNo(date),paid=$('#rpaid').checked,ref=$('#rref').value.trim(),lines=rLines.map(l=>({...l,np:l.np?clone(l.np):null}));let r;
+  try{const{w}=await DB.tx(lines.filter(l=>!l.np).map(l=>l.pid),PM=>{const items=[],mv=[];for(const l of lines){let p;if(l.np)p=PM[l.np.id]||(PM[l.np.id]=clone(l.np));else p=PM[l.pid];if(!p)continue;
+      const qty=Math.round(num(l.qty)),cost=num(l.cost),lot=String(l.lot).trim(),exp=l.exp;const b=p.batches.find(x=>x.lot===lot&&x.exp===exp);if(b)b.qty+=qty;else p.batches.push({lot,exp,qty});if(cost)p.cost=cost;
+      items.push({pid:p.id,name:p.name,spec:p.spec||'',lot,exp,qty,cost,isNew:!!l.np});mv.push(mkMove(p.id,'進貨',qty,lot,no+' '+sup.name))}
+    return{moves:mv,receipts:[{id:uid(),no,ts:Date.now(),date,sid:sup.id,sname:sup.name,ref,items,total:Math.round(items.reduce((a,i)=>a+i.qty*i.cost,0)),paid,paidDate:paid?todayS():'',voided:false}]}});r=w.receipts[0]}catch(e){return}
+  rLines=[];$('#rref').value='';toast(`進貨單 ${no} 已入庫，共 ${r.items.length} 項`);renderRecv();renderBanners()};
 function fillFilters(){const cur=$('#fsup').value;$('#fsup').innerHTML='<option value="">全部廠商</option>'+[...S.suppliers].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('#fsup').value=SUP(cur)?cur:''}
 function renderPList(){const sid=$('#fsup').value,mon=$('#fmon').value,up=$('#funpaid').checked;
   const L=S.receipts.filter(r=>(!sid||r.sid===sid)&&(!mon||r.date.slice(0,7)===mon)&&(!up||(!r.paid&&!r.voided))).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
@@ -570,17 +593,17 @@ function pDetail(r){openModal(`<h3>進貨單 ${esc(r.no)}${r.voided?' <span clas
     const pu=$('#pdU');pu&&(pu.onclick=async()=>{r.paid=false;r.paidDate='';await DB.put('receipts',r);closeModal();toast('已改回未付');renderPList()});
     const pv=$('#pdV');pv&&(pv.onclick=async()=>{const short=r.items.filter(i=>{const p=P(i.pid),b=p&&p.batches.find(x=>x.lot===i.lot&&x.exp===i.exp);return!b||b.qty<i.qty}).map(i=>esc(i.name));
       if(!await ask(`作廢進貨單 ${esc(r.no)}（${money(r.total)}）？這張單的商品數量會從庫存扣回。${short.length?'<br><br>⚠ 以下商品已經賣出一部分，扣回後會變成負庫存：<br>'+short.join('、'):''}`,'作廢',true))return;
-      const ch=[],mv=[];for(const i of r.items){const p=P(i.pid);if(!p)continue;let b=p.batches.find(x=>x.lot===i.lot&&x.exp===i.exp);if(!b){b={lot:i.lot,exp:i.exp,qty:0};p.batches.push(b)}b.qty-=i.qty;if(!ch.includes(p))ch.push(p);mv.push(addMove(p.id,'進貨作廢',-i.qty,i.lot,r.no))}
-      r.voided=true;r.voidTs=Date.now();await DB.put('receipts',r);await DB.put('products',ch);await DB.put('moves',mv);toast('已作廢，庫存已扣回');renderRecv();renderBanners()})})}
-function renderRecv(){if(!$('#rdate').value)$('#rdate').value=todayS();fillSupSel();renderLines();fillFilters();renderPList();
+      const vr={...clone(r),voided:true,voidTs:Date.now()};try{await DB.tx(r.items.map(i=>i.pid),PM=>{const mv=[];for(const i of r.items){const p=PM[i.pid];if(!p)continue;let b=p.batches.find(x=>x.lot===i.lot&&x.exp===i.exp);if(!b){b={lot:i.lot,exp:i.exp,qty:0};p.batches.push(b)}b.qty-=i.qty;mv.push(mkMove(p.id,'進貨作廢',-i.qty,i.lot,r.no))}return{receipts:[vr],moves:mv}})}catch(e){return}toast('已作廢，庫存已扣回');renderRecv();renderBanners()})})}
+function renderRecv(){if(!$('#rdate').value)$('#rdate').value=todayS();renderLines();renderRecvLists()}
+function renderRecvLists(){fillSupSel();fillFilters();renderPList();
   const ms=S.moves.filter(m=>m.type!=='銷售').sort((a,b)=>b.ts-a.ts).slice(0,25);$('#rlist').innerHTML=ms.length?`<table class="stack"><thead><tr><th>時間</th><th>商品</th><th>類型</th><th class="num">數量</th><th>批號／備註</th></tr></thead><tbody>${ms.map(m=>{const p=P(m.pid);return`<tr><td class="num" style="text-align:left">${ymd(new Date(m.ts)).slice(5)} ${hm(m.ts)}</td><td>${esc(p?p.name:'（已刪除）')}</td><td>${esc(m.type==='期初'?'原有庫存':m.type)}</td><td class="num">${m.qty>0?'+':''}${m.qty}</td><td class="mute">${esc([m.lot,m.note].filter(Boolean).join('｜'))}</td></tr>`}).join('')}</tbody></table>`:'<p class="mute">還沒有庫存異動</p>'}
 
 /* ---------- 銷售紀錄 ---------- */
 $('#sdate').value=todayS();$('#sdate').onchange=renderSales;$('#stoday').onclick=()=>{$('#sdate').value=todayS();renderSales()};
-function renderSales(){const d=$('#sdate').value||todayS();const list=S.sales.filter(s=>ymd(new Date(s.ts))===d).sort((a,b)=>b.ts-a.ts);const ok=list.filter(s=>!s.voided);$('#ssum').textContent=`${ok.length} 筆，合計 ${money(ok.reduce((a,s)=>a+s.total,0))}`;
+function renderSales(){const d=$('#sdate').value||todayS();if(parseD(d).getTime()<salesFrom)ensureFrom(parseD(d).getTime()).then(renderSales);const list=S.sales.filter(s=>ymd(new Date(s.ts))===d).sort((a,b)=>b.ts-a.ts);const ok=list.filter(s=>!s.voided);$('#ssum').textContent=`${ok.length} 筆，合計 ${money(ok.reduce((a,s)=>a+s.total,0))}`;
   $('#salesBody').innerHTML=list.map(s=>`<tr style="${s.voided?'opacity:.55':''}"><td class="num" style="text-align:left">${esc(s.no)}</td><td class="num" style="text-align:left">${hm(s.ts)}</td><td>${esc(s.items.map(i=>i.name+'×'+i.qty).join('、')).slice(0,60)}</td><td>${esc(s.pay)}</td><td class="num"><b>${money(s.total)}</b></td><td>${s.voided?'<span class="tag w">已作廢</span>':'<span class="tag">完成</span>'}</td><td><button data-s="${esc(s.id)}">明細</button></td></tr>`).join('')||`<tr><td colspan="7" class="empty">這天沒有銷售紀錄</td></tr>`;
   $('#salesBody').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>saleDetail(S.sales.find(s=>s.id===b.dataset.s)))}
-function saleDetail(s){openModal(`<h3>單號 ${esc(s.no)}</h3>${receiptHTML(s)}<div class="mact">${s.voided?'':'<button class="danger" id="sV" style="margin-right:auto">作廢並退回庫存</button>'}<button id="sX">關閉</button><button class="pri" id="sP">補印明細</button></div>`,()=>{$('#sX').onclick=closeModal;$('#sP').onclick=()=>printReceipt(s);const v=$('#sV');v&&(v.onclick=async()=>{if(!await ask(`作廢單號 ${esc(s.no)}（${money(s.total)}）？商品數量會退回原批號。`,'作廢',true))return;s.voided=true;s.voidTs=Date.now();const ch=[],mv=[];for(const i of s.items){const p=P(i.pid);if(!p)continue;for(const a of i.alloc){let b=p.batches.find(x=>x.lot===a.lot&&x.exp===a.exp);if(!b){b={lot:a.lot,exp:a.exp,qty:0};p.batches.push(b)}b.qty+=a.qty}ch.push(p);mv.push(addMove(p.id,'作廢退回',i.qty,'',s.no))}await DB.put('sales',s);await DB.put('products',ch);await DB.put('moves',mv);toast('已作廢');renderSales();renderBanners()})})}
+function saleDetail(s){openModal(`<h3>單號 ${esc(s.no)}</h3>${receiptHTML(s)}<div class="mact">${s.voided?'':'<button class="danger w" id="sV" style="margin-right:auto">作廢並退回庫存</button>'}<button id="sX">關閉</button><button class="pri" id="sP">補印明細</button></div>`,()=>{$('#sX').onclick=closeModal;$('#sP').onclick=()=>printReceipt(s);const v=$('#sV');v&&(v.onclick=async()=>{if(!await ask(`作廢單號 ${esc(s.no)}（${money(s.total)}）？商品數量會退回原批號。`,'作廢',true))return;const vs={...clone(s),voided:true,voidTs:Date.now()};try{await DB.tx(s.items.map(i=>i.pid),PM=>{const mv=[];for(const i of s.items){const p=PM[i.pid];if(!p)continue;for(const a of i.alloc){let b=p.batches.find(x=>x.lot===a.lot&&x.exp===a.exp);if(!b){b={lot:a.lot,exp:a.exp,qty:0};p.batches.push(b)}b.qty+=a.qty}mv.push(mkMove(p.id,'作廢退回',i.qty,'',s.no))}return{sales:[vs],moves:mv}})}catch(e){return}toast('已作廢');renderSales();renderBanners()})})}
 
 /* ---------- 報表 ---------- */
 let rangeK='today';
@@ -588,7 +611,7 @@ function setRange(k){rangeK=k;const t=new Date(),f=new Date(t);if(k==='week'){f.
 $('#rfrom').onchange=$('#rto').onchange=()=>{rangeK='custom';renderReport()};
 function repSales(){const a=parseD($('#rfrom').value||todayS()).getTime(),b=parseD($('#rto').value||todayS()).getTime()+864e5;return S.sales.filter(s=>!s.voided&&s.ts>=a&&s.ts<b)}
 function hbars(el,rows){const mx=Math.max(1,...rows.map(r=>r[1]));el.innerHTML=rows.length?rows.map(([l,v,x])=>`<div class="hb"><span>${esc(l)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="num">${money(v)}${x?` <small class="mute">${x}</small>`:''}</span></div>`).join(''):'<p class="mute">沒有資料</p>'}
-function renderReport(){if(!$('#rfrom').value){setRange('today');return}
+function renderReport(){if(!$('#rfrom').value){setRange('today');return}{const a0=parseD($('#rfrom').value).getTime();if(a0<salesFrom)ensureFrom(a0).then(renderReport)}
   $('#rng').innerHTML=[['today','今天'],['week','本週'],['month','本月'],['30','近30天']].map(([k,l])=>`<button data-k="${k}" class="${rangeK===k?'on':''}">${l}</button>`).join('');$('#rng').querySelectorAll('button').forEach(b=>b.onclick=()=>setRange(b.dataset.k));
   const L=repSales();const rev=L.reduce((a,s)=>a+s.total,0),cost=L.reduce((a,s)=>a+s.items.reduce((x,i)=>x+i.cost*i.qty,0),0),gp=rev-cost,n=L.length;
   $('#kpis').innerHTML=[['營業額',money(rev)],['交易筆數',n.toLocaleString()],['客單價',money(n?rev/n:0)],['毛利',money(gp)],['毛利率',rev?(gp/rev*100).toFixed(1)+'%':'—']].map(([l,v])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
@@ -601,13 +624,28 @@ function renderReport(){if(!$('#rfrom').value){setRange('today');return}
 $('#repCsv').onclick=()=>{const L=[['單號','日期','時間','付款','品名','規格','分類','數量','單價','折讓','小計','進價','整單折扣','單據合計']];repSales().forEach(s=>s.items.forEach((i,k)=>L.push([s.no,ymd(new Date(s.ts)),hm(s.ts),s.pay,i.name,i.spec,i.cat,i.qty,i.price,i.disc,i.price*i.qty-i.disc,i.cost,k?'':s.od,k?'':s.total])));saveFile(`銷售明細_${$('#rfrom').value}_${$('#rto').value}.csv`,L.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')};
 
 /* ---------- 設定與備份 ---------- */
-function renderSetup(){const s=S.set;$('#sname').value=s.name;$('#saddr').value=s.addr;$('#stel').value=s.tel;$('#sfoot').value=s.foot;$('#snear').value=s.near;$('#swidth').value=String(s.width);renderSuppliers();$('#dbInfo').textContent=`系統版本 ${VERSION}（${VDATE}）。目前共 ${S.products.length} 項商品、${S.sales.length} 筆銷售、${S.suppliers.length} 家廠商、${S.receipts.length} 張進貨單。${DB.ok?'':'（此瀏覽器無法保存資料）'}`}
+function renderSetup(){const s=S.set;$('#sname').value=s.name;$('#saddr').value=s.addr;$('#stel').value=s.tel;$('#sfoot').value=s.foot;$('#snear').value=s.near;$('#swidth').value=String(s.width);renderSetupLists()}
+function renderSetupLists(){renderSuppliers();renderUsers();$('#dbInfo').textContent=`系統版本 ${VERSION}（${VDATE}）。目前共 ${S.products.length} 項商品、近三個月 ${S.sales.length} 筆銷售、${S.suppliers.length} 家廠商、${S.receipts.length} 張進貨單。登入帳號：${me.email}`}
 $('#ssave').onclick=async()=>{Object.assign(S.set,{name:$('#sname').value.trim()||'安麗藥師藥局',addr:$('#saddr').value.trim(),tel:$('#stel').value.trim(),foot:$('#sfoot').value.trim(),near:Math.max(1,Math.round(num($('#snear').value))||90),width:+$('#swidth').value});await saveSet();applyName();toast('設定已儲存')};
 function applyName(){const n=[...S.set.name],k=n.length>4?2:(n.length>2?n.length-2:n.length);$('#storeTitle').innerHTML=`<b>${esc(n.slice(0,k).join(''))}</b>${esc(n.slice(k).join(''))}`;document.title=S.set.name+'｜POS'}
-$('#bExp').onclick=()=>saveFile(`POS備份_${todayS()}.json`,JSON.stringify({app:'pharmacy-pos',v:1,at:new Date().toISOString(),products:S.products,sales:S.sales,moves:S.moves,suppliers:S.suppliers,receipts:S.receipts,settings:S.set}),'application/json');
+$('#bExp').onclick=async()=>{toast('正在整理備份…');try{await ensureFrom(0);const mv=(await FB.getDocs(FB.collection(DB.fs,'moves'))).docs.map(d=>d.data());saveFile(`POS備份_${todayS()}.json`,JSON.stringify({app:'pharmacy-pos',v:2,at:new Date().toISOString(),products:S.products,sales:S.sales,moves:mv,suppliers:S.suppliers,receipts:S.receipts,settings:S.set}),'application/json')}catch(e){toast('備份失敗：'+errMsg(e))}};
 $('#bImpBtn').onclick=()=>$('#bImp').click();
 $('#bImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){return toast('檔案格式不正確')}if(d.app!=='pharmacy-pos')return toast('這不是本系統的備份檔');if(!await ask(`用備份（${esc((d.at||'').slice(0,10))}，${d.products.length} 項商品、${d.sales.length} 筆銷售）取代目前所有資料？`,'還原',true))return;await wipe();S.products=d.products;S.sales=d.sales;S.moves=d.moves||[];S.suppliers=d.suppliers||[];S.receipts=d.receipts||[];S.set=Object.assign(S.set,d.settings,{key:'main'});await DB.put('products',S.products);await DB.put('sales',S.sales);await DB.put('moves',S.moves);await DB.put('suppliers',S.suppliers);await DB.put('receipts',S.receipts);await saveSet();applyName();toast('已還原');rerender()};
-async function wipe(){for(const s of['products','sales','moves','suppliers','receipts'])await DB.clear(s);S.products=[];S.sales=[];S.moves=[];S.suppliers=[];S.receipts=[]}
+async function wipe(){for(const s of COLS)await DB.clear(s);S.products=[];S.sales=[];S.moves=[];S.suppliers=[];S.receipts=[];oldSales=[];winSales=[]}
+/* 使用者名單 */
+const RN={admin:'管理者',staff:'櫃台',viewer:'家人（只能看）'};
+function renderUsers(){const L=[{email:OWNER,role:'admin',owner:true},...S.users.filter(u=>u.email!==OWNER).sort((a,b)=>a.email.localeCompare(b.email))];
+  $('#userList').innerHTML=`<table class="stack"><thead><tr><th>Gmail</th><th>權限</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.email)}${u.email===me.email?' <span class="tag">目前登入</span>':''}</td><td>${u.owner?'管理者（擁有者）':`<select data-ur="${esc(u.email)}" style="min-height:38px;padding:4px 10px">${Object.entries(RN).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}</td><td>${u.owner?'':`<button class="ghost" data-ud="${esc(u.email)}">移除</button>`}</td></tr>`).join('')}</tbody></table>`;
+  $('#userList').querySelectorAll('[data-ur]').forEach(x=>x.onchange=()=>{DB.put('users',{id:x.dataset.ur,email:x.dataset.ur,role:x.value});toast('已更新權限')});
+  $('#userList').querySelectorAll('[data-ud]').forEach(x=>x.onclick=async()=>{if(await ask(`移除 ${esc(x.dataset.ud)}？之後這個帳號就不能登入。`,'移除',true)){DB.del('users',x.dataset.ud);renderUsers()}})}
+$('#uAdd').onclick=()=>{const e=$('#uEmail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('請輸入正確的 Gmail');if(e===OWNER||S.users.some(u=>u.email===e))return toast('這個帳號已經在名單裡');DB.put('users',{id:e,email:e,role:$('#uRole').value});$('#uEmail').value='';renderUsers();toast('已加入 '+e)};
+/* 把這台電腦（1.x 版）的舊資料搬到雲端 */
+function readLocal(){return new Promise(res=>{let r;try{r=indexedDB.open('pharmacy-pos')}catch(e){return res(null)}r.onerror=()=>res(null);r.onsuccess=async()=>{const d=r.result,out={};for(const s of[...COLS,'settings']){if(!d.objectStoreNames.contains(s)){out[s]=[];continue}out[s]=await new Promise(ok=>{const q=d.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])})}d.close();res(out)}})}
+async function migrate(){const L=await readLocal();if(!L||(!L.products.length&&!L.sales.length))return toast('這台電腦沒有舊資料');const st=(L.settings||[]).find(x=>x.key==='main');
+  if(!await ask(`把這台電腦的資料上傳到雲端？<br>${L.products.length} 項商品、${L.sales.length} 筆銷售、${L.suppliers.length} 家廠商、${L.receipts.length} 張進貨單${st&&st.sample?'<br>⚠ 這些是<b>範例資料</b>':''}<br><br>雲端目前的資料會被取代。`,'上傳',true))return;
+  toast('上傳中，請稍候…');try{await wipe();for(const s of COLS)await DB.put(s,L[s]);if(st){Object.assign(S.set,st,{key:'main'})}await saveSet();toast('上傳完成');rerender()}catch(e){toast('上傳失敗：'+errMsg(e))}}
+$('#bMig').onclick=migrate;
+function firstRun(){openModal(`<h3>歡迎使用雲端版</h3><p>雲端還沒有資料，要怎麼開始？</p><div style="display:grid;gap:8px"><button class="pri" id="f1">上傳這台電腦的舊資料</button><button id="f2">載入範例資料（先試用）</button><button id="f3">從空白開始</button></div>`,()=>{$('#f1').onclick=()=>{closeModal();migrate()};$('#f2').onclick=async()=>{closeModal();await loadSample();rerender()};$('#f3').onclick=async()=>{closeModal();await saveSet();rerender()}})}
 $('#bClear').onclick=async()=>{if(!await ask('清除所有商品、銷售、庫存、廠商與進貨單紀錄？這無法復原，建議先匯出備份。','全部清除',true))return;await wipe();S.set.sample=false;await saveSet();toast('已清除，可以開始建立商品');rerender()};
 $('#bSample').onclick=async()=>{if(S.products.length&&!await ask('載入範例會取代目前的資料，確定嗎？','載入',true))return;await wipe();await loadSample();rerender()};
 
@@ -629,10 +667,29 @@ setTimeout(checkUpdate,5000);setInterval(checkUpdate,10*60*1000);
 
 /* ---------- 快捷鍵與啟動 ---------- */
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden){closeModal();return}if(e.key==='Enter'&&!modal.hidden&&document.activeElement===$('#rC')){e.preventDefault();closeModal();return}if(e.key==='F2'){e.preventDefault();location.hash='pos';setTimeout(()=>scan.focus(),0)}if(e.key==='F9'&&view==='pos'&&modal.hidden){e.preventDefault();checkout()}});
-(async()=>{await DB.open();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  const[pr,sa,mo,se,su,re]=await Promise.all(['products','sales','moves','settings','suppliers','receipts'].map(s=>DB.all(s).catch(()=>[])));S.products=pr;S.sales=sa;S.moves=mo;S.suppliers=su;S.receipts=re;const st=se.find(x=>x.key==='main');
-  if(st){Object.assign(S.set,st);if(S.set.name==='我的藥局'||S.set.name==='安麗藥局'){S.set.name='安麗藥師藥局';await saveSet()}}else{await saveSet();if(!pr.length)await loadSample()}
-  applyName();tick();setInterval(tick,15000);route()})();
+/* 即時同步：商品、廠商、進貨單全部同步；銷售與庫存異動只同步近三個月，較舊的需要時再讀 */
+const WIN=92*864e5;let winStart=0,salesFrom=0,oldSales=[],winSales=[],ready=false,refreshT,ensuring=Promise.resolve();
+function syncErr(e){console.error(e);toast('同步失敗：'+errMsg(e))}
+function startSync(){winStart=salesFrom=parseD(todayS()).getTime()-WIN;const C=s=>FB.collection(DB.fs,s);const need=new Set(['products','suppliers','receipts','settings','sales']);
+  const done=k=>{if(need.delete(k)&&!need.size&&!ready){ready=true;boot()}};
+  ['products','suppliers','receipts'].forEach(k=>FB.onSnapshot(C(k),snap=>{S[k]=snap.docs.map(d=>d.data());done(k);refresh()},syncErr));
+  FB.onSnapshot(FB.query(C('sales'),FB.where('ts','>=',winStart)),snap=>{winSales=snap.docs.map(d=>d.data());S.sales=oldSales.concat(winSales);done('sales');refresh()},syncErr);
+  FB.onSnapshot(FB.query(C('moves'),FB.where('ts','>=',winStart)),snap=>{S.moves=snap.docs.map(d=>d.data());refresh()},syncErr);
+  FB.onSnapshot(DB.ref('settings','main'),d=>{S.hasSet=d.exists();if(d.exists())Object.assign(S.set,d.data());done('settings');if(ready)applyName();refresh()},syncErr);
+  if(me.role==='admin')FB.onSnapshot(C('users'),snap=>{S.users=snap.docs.map(d=>d.data());refresh()},syncErr)}
+function ensureFrom(ts){return ensuring=ensuring.then(async()=>{if(ts>=salesFrom)return;const q=await FB.getDocs(FB.query(FB.collection(DB.fs,'sales'),FB.where('ts','>=',ts),FB.where('ts','<',salesFrom)));oldSales=oldSales.concat(q.docs.map(d=>d.data()));salesFrom=ts;S.sales=oldSales.concat(winSales)}).catch(syncErr)}
+function refresh(){if(!ready)return;clearTimeout(refreshT);refreshT=setTimeout(()=>{({pos:()=>{renderCats();renderGrid()},stock:renderProducts,receive:renderRecvLists,sales:renderSales,report:renderReport,setup:renderSetupLists})[view]();renderBanners();updateBadge()},150)}
+function boot(){applyName();applyRole();tick();setInterval(tick,15000);route();if(me.role==='admin'&&!S.hasSet&&!S.products.length)firstRun()}
+function gate(kind,txt){$('#gate').hidden=false;$('#gMsg').innerHTML=kind==='login'?'請用 Google 帳號登入':kind==='denied'?`<b>${esc(txt)}</b><br>這個帳號沒有使用權限。<br>請管理者在「設定 → 使用者」加入這個 Gmail。`:esc(txt);$('#gIn').hidden=kind!=='login';$('#gOut').hidden=kind!=='denied'}
+(function init(){if(!window.FB)return gate('err','無法載入雲端元件，請確認網路後重新整理。');
+  const app=FB.initializeApp(FB_CONFIG);try{DB.fs=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()})})}catch(e){DB.fs=FB.initializeFirestore(app,{})}
+  const auth=FB.getAuth(app);
+  $('#gIn').onclick=()=>FB.signInWithPopup(auth,new FB.GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('登入失敗：'+errMsg(e))});
+  $('#gOut').onclick=()=>FB.signOut(auth);
+  window.__out=()=>FB.signOut(auth).then(()=>location.reload());
+  FB.onAuthStateChanged(auth,async u=>{if(!u)return gate('login');const email=(u.email||'').toLowerCase();let role=email===OWNER?'admin':'';
+    if(!role){try{const d=await FB.getDoc(DB.ref('users',email));if(d.exists())role=d.data().role}catch(e){}}
+    if(!RN[role])return gate('denied',email);if(me.email)return;me={email,role};$('#gate').hidden=true;startSync()})})();
 }
 </script>
 </body>
