@@ -160,7 +160,7 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
 @media(max-width:1100px){.app{grid-template-columns:190px minmax(0,1fr)}nav a{padding:13px 20px}.logo{padding:0 20px 30px;font-size:22px}.pos{grid-template-columns:minmax(0,1fr) 330px}.cart{padding:20px}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav a{padding:16px 10px}.logo{padding:12px 8px;font-size:18px}.pos{grid-template-columns:minmax(0,1fr)}.cart{position:static;height:auto;overflow:visible;border-left:0;border-top:1px solid var(--line);padding-bottom:90px}#cartList{overflow:visible}.top{position:static;padding:14px 16px}.top .pri{display:none}
  .fab{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;display:flex;justify-content:space-between;align-items:center;min-height:56px;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.18)}.fab[hidden]{display:none}}
-@media(max-width:600px){.cats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}.cats button{flex:none;min-height:42px;padding:0 16px;font-size:15px}.logo{display:none}}
+@media(max-width:600px){.cats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}.cats button{flex:none;min-height:42px;padding:0 16px;font-size:15px}.logo{font-size:16px;padding:12px 6px}}
 @media(max-width:700px){.lh{display:none}.pc{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 16px}.pc .st{grid-column:1}.pc .pr{grid-row:1;grid-column:2}.pc .step{grid-column:1}.pc .add{grid-column:2;width:auto}}
 </style>
 <section class="view" id="v-pos">
@@ -272,6 +272,10 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
       <div class="scroll" id="plist"></div>
     </div>
   </div>
+  <div class="card sec" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">廠商</h2><button class="pri" id="supAdd">＋ 新增廠商</button></div>
+    <div class="scroll" id="supList" style="margin-top:10px"></div>
+  </div>
   <div class="card sec" style="margin-top:16px"><h2>最近庫存異動</h2><div id="rlist"></div></div>
 </div></section>
 
@@ -320,10 +324,6 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
         <button id="bClear" class="danger">清除全部資料</button>
       </div>
       <p class="mute" id="dbInfo" style="font-size:14px"></p>
-    </div>
-    <div class="card sec" style="grid-column:1/-1">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">廠商</h2><button class="pri" id="supAdd">＋ 新增廠商</button></div>
-      <div class="scroll" id="supList" style="margin-top:10px"></div>
     </div>
     <div class="card sec" style="grid-column:1/-1">
       <h2>使用者</h2>
@@ -378,7 +378,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='2.1';const VDATE='2026-12-11';
+const VERSION='2.2';const VDATE='2026-12-11';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -610,7 +610,7 @@ function pDetail(r){openModal(`<h3>進貨單 ${esc(r.no)}${r.voided?' <span clas
       if(!await ask(`作廢進貨單 ${esc(r.no)}（${money(r.total)}）？這張單的商品數量會從庫存扣回。${short.length?'<br><br>⚠ 以下商品已經賣出一部分，扣回後會變成負庫存：<br>'+short.join('、'):''}`,'作廢',true))return;
       const vr={...clone(r),voided:true,voidTs:Date.now()};try{await DB.tx(r.items.map(i=>i.pid),PM=>{const mv=[];for(const i of r.items){const p=PM[i.pid];if(!p)continue;let b=p.batches.find(x=>x.lot===i.lot&&x.exp===i.exp);if(!b){b={lot:i.lot,exp:i.exp,qty:0};p.batches.push(b)}b.qty-=i.qty;mv.push(mkMove(p.id,'進貨作廢',-i.qty,i.lot,r.no))}return{receipts:[vr],moves:mv}})}catch(e){return}toast('已作廢，庫存已扣回');renderRecv();renderBanners()})})}
 function renderRecv(){if(!$('#rdate').value)$('#rdate').value=todayS();renderLines();renderRecvLists()}
-function renderRecvLists(){fillSupSel();fillFilters();renderPList();
+function renderRecvLists(){fillSupSel();fillFilters();renderPList();renderSuppliers();
   const ms=S.moves.filter(m=>m.type!=='銷售').sort((a,b)=>b.ts-a.ts).slice(0,25);$('#rlist').innerHTML=ms.length?`<table class="stack"><thead><tr><th>時間</th><th>商品</th><th>類型</th><th class="num">數量</th><th>批號／備註</th></tr></thead><tbody>${ms.map(m=>{const p=P(m.pid);return`<tr><td class="num" style="text-align:left">${ymd(new Date(m.ts)).slice(5)} ${hm(m.ts)}</td><td>${esc(p?p.name:'（已刪除）')}</td><td>${esc(m.type==='期初'?'原有庫存':m.type)}</td><td class="num">${m.qty>0?'+':''}${m.qty}</td><td class="mute">${esc([m.lot,m.note].filter(Boolean).join('｜'))}</td></tr>`}).join('')}</tbody></table>`:'<p class="mute">還沒有庫存異動</p>'}
 
 /* ---------- 銷售紀錄 ---------- */
@@ -640,7 +640,7 @@ $('#repCsv').onclick=()=>{const L=[['單號','日期','時間','付款','品名'
 
 /* ---------- 設定與備份 ---------- */
 function renderSetup(){const s=S.set;$('#sname').value=s.name;$('#saddr').value=s.addr;$('#stel').value=s.tel;$('#sfoot').value=s.foot;$('#snear').value=s.near;$('#swidth').value=String(s.width);renderSetupLists()}
-function renderSetupLists(){renderSuppliers();renderUsers();$('#dbInfo').textContent=`系統版本 ${VERSION}（${VDATE}）。目前共 ${S.products.length} 項商品、近三個月 ${S.sales.length} 筆銷售、${S.suppliers.length} 家廠商、${S.receipts.length} 張進貨單。登入帳號：${me.email}`}
+function renderSetupLists(){renderUsers();$('#dbInfo').textContent=`系統版本 ${VERSION}（${VDATE}）。目前共 ${S.products.length} 項商品、近三個月 ${S.sales.length} 筆銷售、${S.suppliers.length} 家廠商、${S.receipts.length} 張進貨單。登入帳號：${me.email}`}
 $('#ssave').onclick=async()=>{Object.assign(S.set,{name:$('#sname').value.trim()||'安麗藥師藥局',addr:$('#saddr').value.trim(),tel:$('#stel').value.trim(),foot:$('#sfoot').value.trim(),near:Math.max(1,Math.round(num($('#snear').value))||90),width:+$('#swidth').value});await saveSet();applyName();toast('設定已儲存')};
 function applyName(){const n=[...S.set.name],k=n.length>4?2:(n.length>2?n.length-2:n.length);$('#storeTitle').innerHTML=`<b>${esc(n.slice(0,k).join(''))}</b>${esc(n.slice(k).join(''))}`;document.title=S.set.name+'｜POS'}
 $('#bExp').onclick=async()=>{toast('正在整理備份…');try{await ensureFrom(0);const mv=(await FB.getDocs(FB.collection(DB.fs,'moves'))).docs.map(d=>d.data());saveFile(`POS備份_${todayS()}.json`,JSON.stringify({app:'pharmacy-pos',v:2,at:new Date().toISOString(),products:S.products,sales:S.sales,moves:mv,suppliers:S.suppliers,receipts:S.receipts,settings:S.set}),'application/json')}catch(e){toast('備份失敗：'+errMsg(e))}};
