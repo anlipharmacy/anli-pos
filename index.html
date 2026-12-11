@@ -234,7 +234,7 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
 <section class="view" id="v-stock"><div class="page">
   <h1>商品庫存</h1>
   <div class="bar">
-    <input id="pq" placeholder="搜尋品名、條碼、規格">
+    <input id="pq" placeholder="搜尋品名、條碼、規格"><button id="pcam" class="out" hidden>相機掃描</button>
     <select id="pcat" style="flex:0 1 180px"></select>
     <button class="pri w" id="addProd">＋ 新增商品</button>
     <button id="impCsvBtn" class="w">匯入 CSV</button><input type="file" id="impCsv" accept=".csv,text/csv" hidden>
@@ -258,7 +258,7 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
       </div>
       <div id="rsupInfo" class="mute" style="font-size:14px;margin-top:6px;min-height:20px"></div>
       <label style="margin-top:10px">商品（掃條碼或搜尋）</label>
-      <div style="position:relative;margin-top:4px"><input id="rq" placeholder="條碼或品名" autocomplete="off"><div class="dd" id="rdd" hidden></div></div>
+      <div style="display:flex;gap:8px;margin-top:4px"><div style="position:relative;flex:1"><input id="rq" placeholder="條碼或品名" autocomplete="off"><div class="dd" id="rdd" hidden></div></div><button id="rcam" class="out" hidden style="white-space:nowrap">相機掃描</button></div>
       <button class="ghost" id="rnew" style="margin-top:4px;padding-inline:4px">＋ 新商品（還沒建檔的）</button>
       <div id="rlines" style="margin-top:6px"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-size:18px"><span>合計 <small class="mute" id="rcnt"></small></span><b id="rtotal">$0</b></div>
@@ -378,7 +378,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='2.0.1';const VDATE='2026-12-11';
+const VERSION='2.1';const VDATE='2026-12-11';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -492,8 +492,22 @@ function showReceipt(s,fresh){openModal(`<h3>${fresh?'結帳完成':'交易明�
 function printReceipt(s){if(inFrame)return toast('預覽環境不能列印，請用正式版');$('#printArea').innerHTML=receiptHTML(s);try{window.print()}catch(e){toast('無法列印')}}
 
 /* 相機掃描（平板） */
-if('BarcodeDetector'in window&&!inFrame&&navigator.mediaDevices){$('#camBtn').hidden=false;$('#camBtn').onclick=camScan}
-async function camScan(){let stream,stop=false;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){return toast('無法開啟相機')}const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','upc_a','upc_e','qr_code']});openModal(`<h3>對準條碼</h3><div id="camHost" style="border-radius:16px;overflow:hidden;background:#000"></div><div class="mact"><button id="camX">取消</button></div>`,()=>{const v=$('#camVid');v.hidden=false;v.style.width='100%';$('#camHost').append(v);v.srcObject=stream;v.play();$('#camX').onclick=closeModal});onClose=()=>{stop=true;stream.getTracks().forEach(t=>t.stop());const v=$('#camVid');v.hidden=true;document.body.append(v)};const loop=async()=>{if(stop)return;try{const r=await det.detect($('#camVid'));if(r.length){const code=r[0].rawValue;closeModal();const p=S.products.find(x=>x.barcode===code);if(p)addToCart(p);else toast('找不到條碼 '+code,'新增商品',()=>editProduct(null,code));return}}catch(e){}requestAnimationFrame(loop)};loop()}
+const camOK=!inFrame&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&matchMedia('(pointer:coarse)').matches;
+let zxP=null;const loadZX=()=>zxP||(zxP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='scan.js';sc.onload=()=>ok(window.ZX);sc.onerror=()=>{zxP=null;no(new Error('load'))};document.head.append(sc)}));
+async function nativeOK(){try{return'BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats()).includes('ean_13')}catch(e){return false}}
+async function camScan(onCode){let stream=null,stop=false,ctrl=null;const v=$('#camVid');
+  openModal(`<h3>對準條碼</h3><div id="camHost" style="border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3;position:relative"><div style="position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--brand);box-shadow:0 0 8px var(--brand);z-index:2"></div></div><p class="mute" style="font-size:14px;text-align:center;margin:10px 0 0">條碼對準橘線，距離 10～20 公分</p><div class="mact"><button id="camX">取消</button></div>`,()=>{$('#camX').onclick=closeModal});
+  v.hidden=false;v.muted=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.style.cssText='width:100%;height:100%;object-fit:cover;display:block';$('#camHost').append(v);
+  onClose=()=>{stop=true;try{ctrl&&ctrl.stop()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());try{const so=v.srcObject;so&&so.getTracks&&so.getTracks().forEach(t=>t.stop())}catch(e){}v.srcObject=null;v.hidden=true;document.body.append(v)};
+  const hit=code=>{if(stop)return;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}closeModal();onCode(String(code).trim())};
+  try{
+    if(await nativeOK()){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(stop){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','upc_a','upc_e','itf','qr_code']});const loop=async()=>{if(stop)return;try{const r=await det.detect(v);if(r.length)return hit(r[0].rawValue)}catch(e){}requestAnimationFrame(loop)};loop()}
+    else{const ZX=await loadZX();if(stop)return;ctrl=await ZX.makeReader().decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},v,res=>{if(res)hit(res.getText())});if(stop)ctrl.stop()}
+  }catch(e){if(!stop){closeModal();toast(e&&e.name==='NotAllowedError'?'沒有相機權限，請到瀏覽器設定允許使用相機':'無法開啟相機')}}}
+if(camOK){
+  $('#camBtn').hidden=false;$('#camBtn').onclick=()=>camScan(code=>{const p=S.products.find(x=>x.barcode===code&&x.active!==false);if(p)addToCart(p);else toast('找不到條碼 '+code,'新增商品',()=>editProduct(null,code))});
+  $('#rcam').hidden=false;$('#rcam').onclick=()=>camScan(code=>{const p=S.products.find(x=>x.barcode===code);if(p)pickR(p);else toast('找不到條碼 '+code,'新增商品',()=>newLine(code))});
+  $('#pcam').hidden=false;$('#pcam').onclick=()=>camScan(code=>{$('#pq').value=code;pFilter='all';pShow=200;renderProducts();if(!S.products.some(x=>x.barcode===code)){if(me.role==='viewer')toast('找不到條碼 '+code);else toast('找不到條碼 '+code,'新增商品',()=>editProduct(null,code))}})}
 
 /* ---------- 商品庫存 ---------- */
 let pFilter='all',pShow=200;
