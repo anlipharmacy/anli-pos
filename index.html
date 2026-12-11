@@ -358,6 +358,7 @@ td button,th{white-space:nowrap}#salesBody td:nth-child(4){white-space:nowrap}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .rcpt{border:0;padding:0;margin:0}@page{margin:2mm}}
 </style>
 <div class="gate" id="gate"><div class="gbox"><div class="glogo"><b>安麗</b>藥師藥局</div><p id="gMsg">連線中…</p><button class="pri" id="gIn" hidden>使用 Google 帳號登入</button><button id="gOut" hidden>換一個帳號</button></div></div>
+<div class="modal" id="camM" hidden style="z-index:70"><div class="mbox"><h3>對準條碼</h3><div id="camHost" style="border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3;position:relative"><div style="position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--brand);box-shadow:0 0 8px var(--brand);z-index:2"></div></div><p class="mute" style="font-size:14px;text-align:center;margin:10px 0 0">條碼對準橘線，距離 10～20 公分</p><div class="mact"><button id="camX">取消</button></div></div></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <div id="printArea"></div>
 <video id="camVid" hidden playsinline></video>
@@ -378,7 +379,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='2.2';const VDATE='2026-12-11';
+const VERSION='2.3';const VDATE='2026-12-11';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -495,19 +496,24 @@ function printReceipt(s){if(inFrame)return toast('預覽環境不能列印，請
 const camOK=!inFrame&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&matchMedia('(pointer:coarse)').matches;
 let zxP=null;const loadZX=()=>zxP||(zxP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='scan.js';sc.onload=()=>ok(window.ZX);sc.onerror=()=>{zxP=null;no(new Error('load'))};document.head.append(sc)}));
 async function nativeOK(){try{return'BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats()).includes('ean_13')}catch(e){return false}}
-async function camScan(onCode){let stream=null,stop=false,ctrl=null;const v=$('#camVid');
-  openModal(`<h3>對準條碼</h3><div id="camHost" style="border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3;position:relative"><div style="position:absolute;left:8%;right:8%;top:50%;height:2px;background:var(--brand);box-shadow:0 0 8px var(--brand);z-index:2"></div></div><p class="mute" style="font-size:14px;text-align:center;margin:10px 0 0">條碼對準橘線，距離 10～20 公分</p><div class="mact"><button id="camX">取消</button></div>`,()=>{$('#camX').onclick=closeModal});
-  v.hidden=false;v.muted=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.style.cssText='width:100%;height:100%;object-fit:cover;display:block';$('#camHost').append(v);
-  onClose=()=>{stop=true;try{ctrl&&ctrl.stop()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());try{const so=v.srcObject;so&&so.getTracks&&so.getTracks().forEach(t=>t.stop())}catch(e){}v.srcObject=null;v.hidden=true;document.body.append(v)};
-  const hit=code=>{if(stop)return;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}closeModal();onCode(String(code).trim())};
+let camClose=null;
+async function camScan(onCode){if(camClose)camClose();let stream=null,stop=false,ctrl=null;const v=$('#camVid'),M=$('#camM');
+  M.hidden=false;v.hidden=false;v.muted=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.style.cssText='width:100%;height:100%;object-fit:cover;display:block';$('#camHost').append(v);
+  camClose=()=>{stop=true;camClose=null;try{ctrl&&ctrl.stop()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());try{const so=v.srcObject;so&&so.getTracks&&so.getTracks().forEach(t=>t.stop())}catch(e){}v.srcObject=null;v.hidden=true;document.body.append(v);M.hidden=true};
+  $('#camX').onclick=()=>camClose&&camClose();
+  const hit=code=>{if(stop)return;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}camClose();onCode(String(code).trim())};
   try{
     if(await nativeOK()){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(stop){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();const det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','upc_a','upc_e','itf','qr_code']});const loop=async()=>{if(stop)return;try{const r=await det.detect(v);if(r.length)return hit(r[0].rawValue)}catch(e){}requestAnimationFrame(loop)};loop()}
     else{const ZX=await loadZX();if(stop)return;ctrl=await ZX.makeReader().decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}},v,res=>{if(res)hit(res.getText())});if(stop)ctrl.stop()}
-  }catch(e){if(!stop){closeModal();toast(e&&e.name==='NotAllowedError'?'沒有相機權限，請到瀏覽器設定允許使用相機':'無法開啟相機')}}}
+  }catch(e){if(!stop){camClose&&camClose();toast(e&&e.name==='NotAllowedError'?'沒有相機權限，請到瀏覽器設定允許使用相機':'無法開啟相機')}}}
+/* 條碼欄位：掃描器掃完（Enter）或相機掃完，檢查重複並跳到下一格 */
+function barcodeField(inp,btn,next,selfId){const done=code=>{inp.value=code;const ex=S.products.find(x=>x.barcode===code&&x.id!==selfId);if(ex){toast(`條碼 ${code} 已經是「${ex.name}」`);inp.select();return}const n=next();n&&n.focus()};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=inp.value.trim();if(v)done(v)}});
+  if(btn&&camOK){btn.hidden=false;btn.onclick=e=>{e.preventDefault();camScan(done)}}}
 if(camOK){
   $('#camBtn').hidden=false;$('#camBtn').onclick=()=>camScan(code=>{const p=S.products.find(x=>x.barcode===code&&x.active!==false);if(p)addToCart(p);else toast('找不到條碼 '+code,'新增商品',()=>editProduct(null,code))});
   $('#rcam').hidden=false;$('#rcam').onclick=()=>camScan(code=>{const p=S.products.find(x=>x.barcode===code);if(p)pickR(p);else toast('找不到條碼 '+code,'新增商品',()=>newLine(code))});
-  $('#pcam').hidden=false;$('#pcam').onclick=()=>camScan(code=>{$('#pq').value=code;pFilter='all';pShow=200;renderProducts();if(!S.products.some(x=>x.barcode===code)){if(me.role==='viewer')toast('找不到條碼 '+code);else toast('找不到條碼 '+code,'新增商品',()=>editProduct(null,code))}})}
+  $('#pcam').hidden=false;$('#pcam').onclick=()=>camScan(code=>{$('#pq').value=code;pFilter='all';pShow=200;renderProducts();const ex=S.products.find(x=>x.barcode===code);if(ex&&me.role!=='viewer')editProduct(ex);if(!ex){if(me.role==='viewer')toast('找不到條碼 '+code);else toast('找不到條碼 '+code,'新增商品',()=>editProduct(null,code))}})}
 
 /* ---------- 商品庫存 ---------- */
 let pFilter='all',pShow=200;
@@ -518,14 +524,16 @@ function renderProducts(){const sel=$('#pcat');if(!sel.options.length)sel.innerH
   $('#pfilter').innerHTML=F.map(([k,l,n])=>`<button data-f="${k}" class="${pFilter===k?'on':''}">${l} ${n}</button>`).join('');$('#pfilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{pFilter=b.dataset.f;pShow=200;renderProducts()});
   const list=filteredProducts();$('#prodBody').innerHTML=list.slice(0,pShow).map(prodRow).join('')||`<tr><td colspan="8" class="empty">沒有符合的商品</td></tr>`;$('#prodMore').innerHTML=list.length>pShow?`<div style="padding:12px;text-align:center"><button id="pm">再顯示 200 筆（共 ${list.length}）</button></div>`:'';const pm=$('#pm');pm&&(pm.onclick=()=>{pShow+=200;renderProducts()});
   $('#prodBody').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editProduct(P(b.dataset.e)))}
-$('#pq').oninput=()=>{pShow=200;renderProducts()};$('#pcat').onchange=renderProducts;$('#addProd').onclick=()=>editProduct(null);
+$('#pq').oninput=()=>{pShow=200;renderProducts()};
+$('#pq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=$('#pq').value.trim();if(!v)return;const ex=S.products.find(x=>x.barcode===v);if(ex){if(me.role!=='viewer')editProduct(ex)}else if(/^\d{6,}$/.test(v)&&me.role!=='viewer')toast('找不到條碼 '+v,'新增商品',()=>editProduct(null,v))});$('#pcat').onchange=renderProducts;$('#addProd').onclick=()=>editProduct(null);
 function editProduct(p,barcode=''){const isNew=!p;p=p?JSON.parse(JSON.stringify(p)):{id:uid(),barcode,name:'',spec:'',cat:'指示藥品',cost:0,price:0,safety:5,batches:[],active:true};
   const bRows=()=>p.batches.map((b,i)=>`<tr><td><input data-b="${i}" data-k="lot" value="${esc(b.lot)}" placeholder="批號"></td><td><input type="date" data-b="${i}" data-k="exp" value="${esc(b.exp)}"></td><td><input data-b="${i}" data-k="qty" value="${b.qty}" inputmode="numeric" style="width:80px;text-align:right"></td><td><button class="ghost" data-rb="${i}" aria-label="刪除批號">✕</button></td></tr>`).join('');
   const orig=isNew?0:stockOf(p);
-  openModal(`<h3>${isNew?'新增商品':'編輯商品'}</h3><div class="fgrid"><label style="grid-column:1/-1">品名<input id="eN" value="${esc(p.name)}" autofocus></label><label>條碼<input id="eB" value="${esc(p.barcode)}"></label><label>規格<input id="eS" value="${esc(p.spec)}" placeholder="例：500mg 20錠"></label><label>分類<select id="eC">${CATS.map(c=>`<option ${c===p.cat?'selected':''}>${c}</option>`).join('')}</select></label><label>進價<input id="eCo" value="${p.cost}" inputmode="decimal"></label><label>售價（含稅）<input id="eP" value="${p.price}" inputmode="decimal"></label><label>安全庫存<input id="eSa" value="${p.safety}" inputmode="numeric"></label></div>
+  openModal(`<h3>${isNew?'新增商品':'編輯商品'}</h3><div class="fgrid"><label style="grid-column:1/-1">品名<input id="eN" value="${esc(p.name)}" autofocus></label><label>條碼<span style="display:flex;gap:6px"><input id="eB" value="${esc(p.barcode)}" autocomplete="off" placeholder="掃描或輸入"><button type="button" class="out" id="eBc" hidden style="margin-top:4px;white-space:nowrap">相機</button></span></label><label>規格<input id="eS" value="${esc(p.spec)}" placeholder="例：500mg 20錠"></label><label>分類<select id="eC">${CATS.map(c=>`<option ${c===p.cat?'selected':''}>${c}</option>`).join('')}</select></label><label>進價<input id="eCo" value="${p.cost}" inputmode="decimal"></label><label>售價（含稅）<input id="eP" value="${p.price}" inputmode="decimal"></label><label>安全庫存<input id="eSa" value="${p.safety}" inputmode="numeric"></label></div>
   <h3 style="font-size:16px;margin-top:16px">批號與庫存</h3><div class="scroll"><table class="bt"><thead><tr><th>批號</th><th>效期</th><th class="num">數量</th><th></th></tr></thead><tbody id="eBt">${bRows()}</tbody></table></div><button id="eAddB" style="margin-top:6px">＋ 新增批號</button><p class="mute" style="font-size:13px">在這裡直接改數量會記為「盤點調整」。一般進貨請用「進貨」頁。</p>
   <label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="eA" ${p.active!==false?'checked':''} style="width:22px;min-height:22px">販售中</label>
   <div class="mact">${isNew?'':'<button class="danger" id="eDel" style="margin-right:auto">刪除</button>'}<button id="eX">取消</button><button class="pri" id="eOk">儲存</button></div>`,m=>{
+    barcodeField($('#eB'),$('#eBc'),()=>$('#eN').value.trim()?$('#eS'):$('#eN'),p.id);
     const sync=()=>{m.querySelectorAll('[data-b]').forEach(i=>{const b=p.batches[+i.dataset.b];b[i.dataset.k]=i.dataset.k==='qty'?Math.round(num(i.value)):i.value.trim()})};
     const bind=()=>{m.querySelectorAll('[data-rb]').forEach(x=>x.onclick=()=>{sync();p.batches.splice(+x.dataset.rb,1);$('#eBt').innerHTML=bRows();bind()})};bind();
     $('#eAddB').onclick=()=>{sync();p.batches.push({lot:'',exp:'',qty:0});$('#eBt').innerHTML=bRows();bind()};
@@ -562,8 +570,8 @@ function supPids(sid){const m={};S.receipts.filter(r=>r.sid===sid&&!r.voided).fo
 function rSearch(q){const m=rSup?supPids(rSup):{};const L=q.trim()?search(q,40):S.products.filter(p=>p.active!==false&&m[p.id]);return L.sort((a,b)=>(m[b.id]||0)-(m[a.id]||0)).slice(0,8)}
 function pickR(p){rq.value='';rdd.hidden=true;rLines.push({pid:p.id,lot:'',exp:'',qty:'',cost:p.cost||''});renderLines(true)}
 function newLine(pre=''){const code=/^\d{6,}$/.test(pre);rdd.hidden=true;
-  openModal(`<h3>新商品</h3><p class="mute" style="margin-top:0">入庫時會自動加進商品庫存，下次進貨就能直接選。</p><div class="fgrid"><label style="grid-column:1/-1">品名<input id="nN" value="${code?'':esc(pre)}" autofocus></label><label>條碼<input id="nB" value="${code?esc(pre):''}"></label><label>規格<input id="nS" placeholder="例：500mg 20錠"></label><label>分類<select id="nC">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>售價（含稅）<input id="nP" inputmode="decimal"></label><label>安全庫存<input id="nSa" value="5" inputmode="numeric"></label></div><div class="mact"><button id="nX">取消</button><button class="pri" id="nOk">加入進貨單</button></div>`,()=>{
-    $('#nX').onclick=closeModal;
+  openModal(`<h3>新商品</h3><p class="mute" style="margin-top:0">入庫時會自動加進商品庫存，下次進貨就能直接選。</p><div class="fgrid"><label style="grid-column:1/-1">品名<input id="nN" value="${code?'':esc(pre)}" autofocus></label><label>條碼<span style="display:flex;gap:6px"><input id="nB" value="${code?esc(pre):''}" autocomplete="off" placeholder="掃描或輸入"><button type="button" class="out" id="nBc" hidden style="margin-top:4px;white-space:nowrap">相機</button></span></label><label>規格<input id="nS" placeholder="例：500mg 20錠"></label><label>分類<select id="nC">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>售價（含稅）<input id="nP" inputmode="decimal"></label><label>安全庫存<input id="nSa" value="5" inputmode="numeric"></label></div><div class="mact"><button id="nX">取消</button><button class="pri" id="nOk">加入進貨單</button></div>`,()=>{
+    $('#nX').onclick=closeModal;barcodeField($('#nB'),$('#nBc'),()=>$('#nN').value.trim()?$('#nS'):$('#nN'),null);
     $('#nOk').onclick=()=>{const name=$('#nN').value.trim();if(!name)return toast('請填品名');const bc=$('#nB').value.trim();if(bc&&(S.products.some(x=>x.barcode===bc)||rLines.some(l=>l.np&&l.np.barcode===bc)))return toast('這個條碼已經有商品使用');const np={id:uid(),barcode:bc,name,spec:$('#nS').value.trim(),cat:$('#nC').value,cost:0,price:num($('#nP').value),safety:Math.round(num($('#nSa').value)),batches:[],active:true};rLines.push({np,lot:'',exp:'',qty:'',cost:''});closeModal();rq.value='';renderLines(true)}})}
 function renderLines(focusLast){const box=$('#rlines');
   box.innerHTML=rLines.map((l,i)=>{const p=lineP(l);return`<div class="rl"><div class="h"><div class="pname"><b>${esc(p?p.name:'（商品已刪除）')}</b>${l.np?' <span class="tag a">新商品</span>':''}<small>${esc(p&&p.spec||'')}${l.np||!p?'':`　目前庫存 ${stockOf(p)}`}</small></div><div style="display:flex;gap:4px;align-items:center"><span class="num" data-st="${i}">${money(lineAmt(l))}</span><button class="ghost" data-x="${i}" aria-label="移除">✕</button></div></div><div class="f"><label>批號<input data-l="${i}" data-k="lot" value="${esc(l.lot)}"></label><label>效期<input type="date" data-l="${i}" data-k="exp" value="${esc(l.exp)}"></label><label>數量<input data-l="${i}" data-k="qty" value="${esc(l.qty)}" inputmode="numeric"></label><label>進價（單位）<input data-l="${i}" data-k="cost" value="${esc(l.cost)}" inputmode="decimal"></label></div></div>`}).join('')||'<p class="mute" style="margin:8px 0">還沒有商品。掃條碼或搜尋加入，一張單可以加很多項。</p>';
@@ -681,7 +689,7 @@ async function checkUpdate(){if(!online||inFrame)return;try{const r=await fetch(
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,10*60*1000);
 
 /* ---------- 快捷鍵與啟動 ---------- */
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden){closeModal();return}if(e.key==='Enter'&&!modal.hidden&&document.activeElement===$('#rC')){e.preventDefault();closeModal();return}if(e.key==='F2'){e.preventDefault();location.hash='pos';setTimeout(()=>scan.focus(),0)}if(e.key==='F9'&&view==='pos'&&modal.hidden){e.preventDefault();checkout()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&camClose){camClose();return}if(e.key==='Escape'&&!modal.hidden){closeModal();return}if(e.key==='Enter'&&!modal.hidden&&document.activeElement===$('#rC')){e.preventDefault();closeModal();return}if(e.key==='F2'){e.preventDefault();location.hash='pos';setTimeout(()=>scan.focus(),0)}if(e.key==='F9'&&view==='pos'&&modal.hidden){e.preventDefault();checkout()}});
 /* 即時同步：商品、廠商、進貨單全部同步；銷售與庫存異動只同步近三個月，較舊的需要時再讀 */
 const WIN=92*864e5;let winStart=0,salesFrom=0,oldSales=[],winSales=[],ready=false,refreshT,ensuring=Promise.resolve();
 function syncErr(e){console.error(e);toast('同步失敗：'+errMsg(e))}
