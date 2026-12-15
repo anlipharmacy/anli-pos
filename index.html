@@ -382,7 +382,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='2.6';const VDATE='2026-12-15';
+const VERSION='2.7';const VDATE='2026-12-15';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -694,6 +694,15 @@ async function checkUpdate(){if(!online||inFrame)return;try{const r=await fetch(
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,10*60*1000);
 
 /* ---------- 快捷鍵與啟動 ---------- */
+/* 掃描器偵測：快速連續輸入＋Enter，游標不在條碼欄時自動導回條碼欄，並還原被誤打的欄位 */
+const SB={s:'',t:0,el:null,before:null};
+document.addEventListener('keydown',e=>{if((view!=='receive'&&view!=='pos')||!modal.hidden||e.isComposing)return;const now=performance.now();
+  if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(now-SB.t>60){const el=document.activeElement;SB.s='';SB.el=el;SB.before=el&&'value'in el?el.value:null}SB.s+=e.key;SB.t=now;return}
+  if(e.key!=='Enter')return;const code=SB.s.trim(),fast=now-SB.t<100&&code.length>=6;SB.s='';if(!fast)return;
+  const target=view==='pos'?scan:rq;if(document.activeElement===target)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(SB.el&&SB.before!==null&&SB.el!==target){try{SB.el.value=SB.before;SB.el.dispatchEvent(new Event('input',{bubbles:true}))}catch(x){}}
+  target.focus();target.value=code;target.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&camClose){camClose();return}if(e.key==='Escape'&&!modal.hidden){closeModal();return}if(e.key==='Enter'&&!modal.hidden&&document.activeElement===$('#rC')){e.preventDefault();closeModal();return}if(e.key==='F2'){e.preventDefault();location.hash='pos';setTimeout(()=>scan.focus(),0)}if(e.key==='F9'&&view==='pos'&&modal.hidden){e.preventDefault();checkout()}});
 /* 即時同步：商品、廠商、進貨單全部同步；銷售與庫存異動只同步近三個月，較舊的需要時再讀 */
 const WIN=92*864e5;let winStart=0,salesFrom=0,oldSales=[],winSales=[],ready=false,refreshT,ensuring=Promise.resolve();
