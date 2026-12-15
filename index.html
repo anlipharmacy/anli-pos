@@ -320,16 +320,16 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
       <p class="mute" style="margin-top:0">資料存在雲端（Google Firebase），登入的電腦會自動同步。建議每週匯出一次備份，存到 Mac 或隨身碟。</p>
       <div style="display:grid;gap:8px">
         <button id="bExp">匯出完整備份（JSON）</button>
-        <button id="bMig">上傳這台電腦的舊資料到雲端</button>
+        <button id="bMig" class="adminOnly">上傳這台電腦的舊資料到雲端</button>
         <button id="bImpBtn">從備份還原</button><input type="file" id="bImp" accept=".json,application/json" hidden>
-        <button id="bSample">載入範例資料</button>
-        <button id="bClear" class="danger">清除全部資料</button>
+        <button id="bSample" class="adminOnly">載入範例資料</button>
+        <button id="bClear" class="danger adminOnly">清除全部資料</button>
       </div>
       <p class="mute" id="dbInfo" style="font-size:14px"></p>
     </div>
-    <div class="card sec" style="grid-column:1/-1">
+    <div class="card sec adminOnly" style="grid-column:1/-1">
       <h2>使用者</h2>
-      <p class="mute" style="margin-top:0;font-size:14px">只有名單裡的 Gmail 能登入。櫃台：結帳、進貨、商品；家人：只能看庫存、銷售與報表；管理者：全部功能（含設定）。</p>
+      <p class="mute" style="margin-top:0;font-size:14px">只有名單裡的 Gmail 能登入。櫃台：結帳、進貨、商品、店家資料與備份；家人：只能看庫存、銷售與報表；管理者：全部功能（含使用者名單、清除資料）。</p>
       <div class="bar"><input id="uEmail" placeholder="新增 Gmail" inputmode="email" autocomplete="off"><select id="uRole" style="flex:0 1 170px"><option value="staff">櫃台</option><option value="viewer">家人（只能看）</option><option value="admin">管理者</option></select><button class="pri" id="uAdd">加入</button></div>
       <div class="scroll" id="userList"></div>
     </div>
@@ -341,6 +341,7 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
 <style>
 .modal{position:fixed;inset:0;background:rgba(40,25,15,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal[hidden]{display:none}
+.adminOnly[hidden]{display:none!important}
 .gate{position:fixed;inset:0;background:var(--page);display:flex;align-items:center;justify-content:center;z-index:80;padding:16px}.gate[hidden]{display:none}
 .gbox{background:var(--app);border-radius:26px;padding:34px 28px;width:min(420px,100%);text-align:center;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.12)}
 .glogo{font-size:26px;font-weight:700}.glogo b{color:var(--brand)}.gbox p{margin:0;line-height:1.6}.gbox button{min-height:52px}
@@ -381,7 +382,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='2.5';const VDATE='2026-12-15';
+const VERSION='2.6';const VDATE='2026-12-15';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -434,9 +435,9 @@ function parseCSV(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');
 
 /* ---------- 導覽 ---------- */
 const VIEWS=['pos','stock','receive','sales','report','setup'];let view='pos';
-const ROLE_VIEWS={admin:VIEWS,staff:['pos','stock','receive','sales','report'],viewer:['stock','sales','report']};
+const ROLE_VIEWS={admin:VIEWS,staff:['pos','stock','receive','sales','report','setup'],viewer:['stock','sales','report']};
 const canSee=v=>(ROLE_VIEWS[me.role]||[]).includes(v);
-function applyRole(){document.body.classList.toggle('ro',me.role==='viewer');document.querySelectorAll('#nav a').forEach(a=>{const v=a.getAttribute('href').slice(1);if(VIEWS.includes(v))a.hidden=!canSee(v)});$('#meName').textContent=me.email}
+function applyRole(){document.querySelectorAll('.adminOnly').forEach(e=>e.hidden=me.role!=='admin');document.body.classList.toggle('ro',me.role==='viewer');document.querySelectorAll('#nav a').forEach(a=>{const v=a.getAttribute('href').slice(1);if(VIEWS.includes(v))a.hidden=!canSee(v)});$('#meName').textContent=me.email}
 function route(){let h=location.hash.slice(1);if(h==='out'){history.replaceState(null,'','#'+view);ask('要登出嗎？','登出').then(y=>y&&window.__out&&window.__out());return}view=canSee(h)?h:(ROLE_VIEWS[me.role]||VIEWS)[0];document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));({pos:renderPOS,stock:renderProducts,receive:renderRecv,sales:renderSales,report:renderReport,setup:renderSetup})[view]();renderBanners();updateBadge();$('.content').scrollTop=0;if(view==='pos'&&matchMedia('(min-width:901px)').matches)setTimeout(()=>scan.focus(),0)}
 addEventListener('hashchange',route);
 function tick(){const d=new Date();$('#cDate').textContent=`${ymd(d)}　週${'日一二三四五六'[d.getDay()]}`;$('#cTime').textContent=hm(d)}
