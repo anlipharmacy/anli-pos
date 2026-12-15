@@ -382,7 +382,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='2.7';const VDATE='2026-12-15';
+const VERSION='2.8';const VDATE='2026-12-15';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -573,18 +573,18 @@ const lineAmt=l=>Math.round(num(l.qty))*num(l.cost);
 const rTotal=()=>Math.round(rLines.reduce((a,l)=>a+lineAmt(l),0));
 function supPids(sid){const m={};S.receipts.filter(r=>r.sid===sid&&!r.voided).forEach(r=>r.items.forEach(i=>m[i.pid]=Math.max(m[i.pid]||0,r.ts)));return m}
 function rSearch(q){const m=rSup?supPids(rSup):{};const L=q.trim()?search(q,40):S.products.filter(p=>p.active!==false&&m[p.id]);return L.sort((a,b)=>(m[b.id]||0)-(m[a.id]||0)).slice(0,8)}
-function pickR(p){rq.value='';rdd.hidden=true;rLines.push({pid:p.id,lot:'',exp:'',qty:'',cost:p.cost||''});renderLines(true)}
+function pickR(p){rq.value='';rdd.hidden=true;rLines.unshift({pid:p.id,lot:'',exp:'',qty:'',cost:p.cost||''});renderLines(true)}
 function newLine(pre=''){const code=/^\d{6,}$/.test(pre);rdd.hidden=true;
   openModal(`<h3>新商品</h3><p class="mute" style="margin-top:0">入庫時會自動加進商品庫存，下次進貨就能直接選。</p><div class="fgrid"><label style="grid-column:1/-1">品名<input id="nN" value="${code?'':esc(pre)}" autofocus></label><label>條碼<span style="display:flex;gap:6px"><input id="nB" value="${code?esc(pre):''}" autocomplete="off" placeholder="掃描或輸入"><button type="button" class="out" id="nBc" hidden style="margin-top:4px;white-space:nowrap">相機</button></span></label><label>規格<input id="nS" placeholder="例：500mg 20錠"></label><label>分類<select id="nC">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>售價（含稅）<input id="nP" inputmode="decimal"></label><label>安全庫存<input id="nSa" value="5" inputmode="numeric"></label></div><div class="mact"><button id="nX">取消</button><button class="pri" id="nOk">加入進貨單</button></div>`,()=>{
     $('#nX').onclick=closeModal;barcodeField($('#nB'),$('#nBc'),()=>$('#nN').value.trim()?$('#nS'):$('#nN'),null);
-    $('#nOk').onclick=()=>{const name=$('#nN').value.trim();if(!name)return toast('請填品名');const bc=$('#nB').value.trim();if(bc&&(S.products.some(x=>x.barcode===bc)||rLines.some(l=>l.np&&l.np.barcode===bc)))return toast('這個條碼已經有商品使用');const np={id:uid(),barcode:bc,name,spec:$('#nS').value.trim(),cat:$('#nC').value,cost:0,price:num($('#nP').value),safety:Math.round(num($('#nSa').value)),batches:[],active:true};rLines.push({np,lot:'',exp:'',qty:'',cost:''});closeModal();rq.value='';renderLines(true)}})}
+    $('#nOk').onclick=()=>{const name=$('#nN').value.trim();if(!name)return toast('請填品名');const bc=$('#nB').value.trim();if(bc&&(S.products.some(x=>x.barcode===bc)||rLines.some(l=>l.np&&l.np.barcode===bc)))return toast('這個條碼已經有商品使用');const np={id:uid(),barcode:bc,name,spec:$('#nS').value.trim(),cat:$('#nC').value,cost:0,price:num($('#nP').value),safety:Math.round(num($('#nSa').value)),batches:[],active:true};rLines.unshift({np,lot:'',exp:'',qty:'',cost:''});closeModal();rq.value='';renderLines(true)}})}
 function renderLines(focusLast){const box=$('#rlines');
   box.innerHTML=rLines.map((l,i)=>{const p=lineP(l);return`<div class="rl"><div class="h"><div class="pname"><b>${esc(p?p.name:'（商品已刪除）')}</b>${l.np?' <span class="tag a">新商品</span>':''}<small>${esc(p&&p.spec||'')}${l.np||!p?'':`　目前庫存 ${stockOf(p)}`}</small></div><div style="display:flex;gap:4px;align-items:center"><span class="num" data-st="${i}">${money(lineAmt(l))}</span><button class="ghost" data-x="${i}" aria-label="移除">✕</button></div></div><div class="f"><label>批號<input data-l="${i}" data-k="lot" value="${esc(l.lot)}"></label><label>效期<input type="date" data-l="${i}" data-k="exp" value="${esc(l.exp)}"></label><label>數量<input data-l="${i}" data-k="qty" value="${esc(l.qty)}" inputmode="numeric"></label><label>進價（單位）<input data-l="${i}" data-k="cost" value="${esc(l.cost)}" inputmode="decimal"></label></div></div>`}).join('')||'<p class="mute" style="margin:8px 0">還沒有商品。掃條碼或搜尋加入，一張單可以加很多項。</p>';
   box.querySelectorAll('[data-l]').forEach(x=>{x.oninput=()=>{const l=rLines[+x.dataset.l];l[x.dataset.k]=x.value;box.querySelector(`[data-st="${x.dataset.l}"]`).textContent=money(lineAmt(l));$('#rtotal').textContent=money(rTotal())};
-    x.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const ins=[...x.closest('.f').querySelectorAll('input')],k=ins.indexOf(x);if(k<ins.length-1)ins[k+1].focus();else rq.focus()}});
+    x.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const ins=[...x.closest('.f').querySelectorAll('input')],k=ins.indexOf(x);if(k<ins.length-1)ins[k+1].focus();else{rq.focus({preventScroll:true});rq.scrollIntoView({block:'nearest'})}}});
   box.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{rLines.splice(+x.dataset.x,1);renderLines()});
   $('#rtotal').textContent=money(rTotal());$('#rcnt').textContent=rLines.length?`${rLines.length} 項`:'';
-  if(focusLast&&rLines.length){const f=box.querySelector('.rl:last-child input');if(f){f.focus();f.scrollIntoView({block:'nearest'})}}}
+  if(focusLast&&rLines.length){const f=box.querySelector('.rl input');if(f){f.focus({preventScroll:true});rq.scrollIntoView({block:'nearest'})}}}
 function fillSupSel(){const act=S.suppliers.filter(s=>s.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));if(rSup&&!act.some(s=>s.id===rSup))rSup='';
   $('#rsup').innerHTML=`<option value="">${act.length?'請選擇廠商':'還沒有廠商，請先新增'}</option>`+act.map(s=>`<option value="${esc(s.id)}" ${s.id===rSup?'selected':''}>${esc(s.name)}</option>`).join('')+'<option value="__new">＋ 新增廠商…</option>';supInfo()}
 function supInfo(){const s=SUP(rSup);$('#rsupInfo').textContent=s?[s.pay,s.contact,s.tel].filter(Boolean).join('　'):''}
