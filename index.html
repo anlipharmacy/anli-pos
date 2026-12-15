@@ -127,35 +127,39 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
 .pc .add{min-height:40px;padding:0 12px;font-size:15px;width:100%}
 .pc .add.in{background:var(--brand);border-color:var(--brand);color:#fff}
 .empty{padding:50px 20px;text-align:center;color:var(--mute)}
-.cart{background:var(--app);border-left:1px solid var(--line);padding:26px 26px 22px;display:flex;flex-direction:column;position:sticky;top:0;height:calc(100vh - 36px);overflow:hidden}
-.ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
-.ch h2{margin:0;font-size:26px;font-weight:600}
-.pays{display:flex;gap:8px;margin-bottom:18px}
-.pays button{flex:1;padding:6px 8px;font-size:15px}
+.cart{background:var(--app);border-left:1px solid var(--line);padding:20px 22px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:calc(100vh - 36px);overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ch h2{margin:0;font-size:22px;font-weight:600}
+.pays{display:flex;gap:8px;margin-bottom:8px}
+.pays button{flex:1;padding:4px 8px;font-size:15px;min-height:36px}
 .pays button.on{background:var(--dark);border-color:var(--dark);color:var(--darkT)}
-.ci{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
-.ci .nm{font-size:16px;font-weight:500;cursor:pointer;line-height:1.3}
+.ci{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ci>div:first-child{flex:1;min-width:0}
+.ci .nm{font-size:15px;font-weight:500;cursor:pointer;line-height:1.3}
 .ci .nm:hover{color:var(--brandT)}
-.ci .sp{font-size:13px;color:var(--mute)}
-.ci .rw{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.ci .lt{font-weight:600;font-variant-numeric:tabular-nums}
+.ci .sp{font-size:12px;color:var(--mute)}
+.ci .rw{flex:none;display:flex;align-items:center;gap:8px}
+.ci .step{gap:4px}.ci .step button{width:28px;height:28px;min-height:28px;font-size:16px}
+.ci .lt{font-weight:600;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
 .ci .dc{font-size:12px;color:var(--brandT)}
 .cempty{flex:1;display:grid;place-items:center;color:var(--mute);text-align:center;padding:30px 10px;font-size:15px}
-#cartList{flex:1 1 auto;overflow:auto;min-height:90px;display:flex;flex-direction:column}.sum{flex:none;padding-top:12px;border-top:1px solid var(--line)}.ci:last-child{border-bottom:0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;color:var(--mute)}
+#cartList{flex:1 1 auto;overflow:auto;min-height:90px;display:flex;flex-direction:column}.sum{flex:none;padding-top:6px;border-top:1px solid var(--line)}.ci:last-child{border-bottom:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0;color:var(--mute)}
 .row .num{color:var(--ink)}
-.row.tot{border-top:1px solid var(--line);margin-top:8px;padding-top:14px}
-.row.tot .num{color:var(--brandT);font-size:30px;font-weight:700}
-.od{display:flex;gap:6px;width:170px}.od input{text-align:right;min-height:38px;padding:4px 12px}.od select{width:74px;min-height:38px;padding:4px 8px}
-.cash{margin-top:4px}
-.cash input{width:140px;text-align:right;min-height:40px;font-size:18px}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
-.quick button{min-height:36px;padding:4px;font-size:14px;font-variant-numeric:tabular-nums}
-.chg{font-size:20px;font-weight:600}
-.go{width:100%;min-height:58px;font-size:19px;margin-top:10px}
-.minor{display:flex;justify-content:space-between;margin-top:6px}
-.minor button{min-height:38px;font-size:14px}
-.kbd{font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+.row.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
+.row.tot .num{color:var(--brandT);font-size:26px;font-weight:700}
+.od{display:flex;gap:6px;width:170px}.od input{text-align:right;min-height:32px;padding:2px 12px}.od select{width:74px;min-height:32px;padding:2px 8px}
+.cash{margin-top:2px}
+.cash input{width:110px;text-align:right;min-height:34px;padding:2px 12px;font-size:17px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 4px}
+.quick button{min-height:30px;padding:2px;font-size:13px;font-variant-numeric:tabular-nums}
+.chg{font-size:18px;font-weight:600}
+.rc{justify-content:flex-start}
+.acts{display:flex;align-items:center;gap:8px;margin-top:6px}
+.go{flex:1;min-height:50px;font-size:18px;padding:6px 10px}
+.acts .ghost{flex:none;min-height:40px;padding:4px 10px;font-size:14px}
+.kbd{display:none;font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+@media(min-height:950px){.kbd{display:block}}
 .fab{display:none}
 @media(max-width:1100px){.app{grid-template-columns:190px minmax(0,1fr)}nav a{padding:13px 20px}.logo{padding:0 20px 30px;font-size:22px}.pos{grid-template-columns:minmax(0,1fr) 330px}.cart{padding:20px}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav a{padding:16px 10px}.logo{padding:12px 8px;font-size:18px}.pos{grid-template-columns:minmax(0,1fr)}.cart{position:static;height:auto;overflow:visible;border-left:0;border-top:1px solid var(--line);padding-bottom:90px}#cartList{overflow:visible}.top{position:static;padding:14px 16px}.top .pri{display:none}
@@ -188,12 +192,10 @@ h2.sh{font-size:24px;font-weight:600;margin:0 0 16px;display:flex;align-items:ba
     <div class="row"><span>折扣</span><span class="od"><input id="odv" inputmode="decimal" placeholder="0"><select id="odm"><option value="amt">元</option><option value="pct">折</option></select></span></div>
     <div class="row tot"><span>合計</span><span class="num" id="due">$0</span></div>
     <div id="cashBox" class="cash">
-     <div class="row"><span>實收</span><input id="recv" inputmode="numeric"></div>
+     <div class="row rc"><span>實收</span><input id="recv" inputmode="numeric"><span class="chg-l" style="margin-left:auto">找零</span><span class="num chg" id="chg" style="margin-left:0">$0</span></div>
      <div class="quick" id="quick"></div>
-     <div class="row"><span>找零</span><span class="num chg" id="chg">$0</span></div>
     </div>
-    <button class="pri go" id="checkout" disabled>結帳（F9）</button>
-    <div class="minor"><button class="ghost" id="clearCart">清空</button><button class="ghost" id="holdBtn">掛單</button></div>
+    <div class="acts"><button class="ghost" id="clearCart">清空</button><button class="pri go" id="checkout" disabled>結帳（F9）</button><button class="ghost" id="holdBtn">掛單</button></div>
     <div class="kbd">F2 掃描　F9 結帳　Esc 關閉視窗</div>
    </div>
   </div>
@@ -379,7 +381,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='2.3';const VDATE='2026-12-11';
+const VERSION='2.4';const VDATE='2026-12-15';
 const CATS=['指示藥品','保健食品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -462,8 +464,10 @@ scan.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const
 $('#newProdTop').onclick=()=>editProduct(null);
 function totals(){const sub=cart.reduce((a,c)=>a+c.price*c.qty-c.disc,0);const v=num($('#odv').value);let od=0;if($('#odm').value==='pct'){if(v>0){const pct=v<10?v*10:v;od=sub-Math.round(sub*pct/100)}}else od=v;od=Math.max(0,Math.min(sub,Math.round(od)));return{sub,od,total:Math.max(0,Math.round(sub-od)),cnt:cart.reduce((a,c)=>a+c.qty,0)}}
 function nextNo(){const day=todayS();return day.replace(/-/g,'')+'-'+String(S.sales.filter(s=>ymd(new Date(s.ts))===day).length+1).padStart(4,'0')}
+let lastLen=0;
 function renderCart(){$('#nextNo').textContent='單號 #'+nextNo().slice(-4);
   $('#cartList').innerHTML=cart.length?cart.map((c,i)=>`<div class="ci"><div><div class="nm" data-ed="${i}" title="點一下修改單價或折讓">${esc(c.name)}</div><div class="sp">${esc(c.spec)}${c.spec?' · ':''}單價 ${money(c.price)}${c.disc?` <span class="dc">折 ${money(c.disc)}</span>`:''}</div><div class="rw"><span class="lt">${money(c.price*c.qty-c.disc)}</span><div class="step"><button data-d="-1" data-i="${i}" aria-label="減少">−</button><span>${c.qty}</span><button data-d="1" data-i="${i}" aria-label="增加">＋</button></div></div></div></div>`).join(''):`<div class="cempty">還沒有商品<br>掃描條碼或點選左邊的商品</div>`;
+  if(cart.length>lastLen){const L=$('#cartList');L.scrollTop=L.scrollHeight}lastLen=cart.length;
   $('#cartList').querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const c=cart[+x.dataset.i];c.qty+=+x.dataset.d;if(c.qty<=0)cart.splice(+x.dataset.i,1);renderCart();renderGrid()});
   $('#cartList').querySelectorAll('[data-ed]').forEach(x=>x.onclick=()=>editLine(+x.dataset.ed));
   updatePay();$('#holdBtn').textContent=held?'取回掛單':'掛單'}
