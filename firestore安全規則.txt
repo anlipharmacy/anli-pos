@@ -18,6 +18,11 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isStaff();
     }
+    match /presence/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isMember() && request.resource.data.email == myEmail();
+      allow delete: if isAdmin() || (isMember() && resource.data.email == myEmail());
+    }
     match /{col}/{id} {
       allow read: if col in ['products', 'sales', 'moves', 'suppliers', 'receipts'] && isMember();
       allow write: if col in ['products', 'sales', 'moves', 'suppliers', 'receipts'] && isStaff();

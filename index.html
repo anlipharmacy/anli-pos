@@ -385,7 +385,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='3.5';const VDATE='2026-12-15';
+const VERSION='3.6';const VDATE='2026-12-15';
 const CATS=['指示藥品','成藥','外用','保健品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
@@ -449,6 +449,18 @@ const canSee=v=>(ROLE_VIEWS[me.role]||[]).includes(v);
 function applyRole(){document.querySelectorAll('.adminOnly').forEach(e=>e.hidden=me.role!=='admin');document.body.classList.toggle('ro',me.role==='viewer');document.querySelectorAll('#nav a').forEach(a=>{const v=a.getAttribute('href').slice(1);if(VIEWS.includes(v))a.hidden=!canSee(v)});$('#meName').textContent=me.email}
 function route(){let h=location.hash.slice(1);if(h==='out'){history.replaceState(null,'','#'+view);ask('要登出嗎？','登出').then(y=>y&&window.__out&&window.__out());return}view=canSee(h)?h:(ROLE_VIEWS[me.role]||VIEWS)[0];document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));({pos:renderPOS,stock:renderProducts,receive:renderRecv,sales:renderSales,report:renderReport,setup:renderSetup})[view]();renderBanners();updateBadge();$('.content').scrollTop=0;if(view==='pos'&&matchMedia('(min-width:901px)').matches)setTimeout(()=>scan.focus(),0)}
 addEventListener('hashchange',route);
+/* ---------- 使用狀態（哪個帳號、哪台裝置正在用） ---------- */
+const DEV=(()=>{let id='';try{id=localStorage.getItem('posDev')||'';if(!id){id=uid();localStorage.setItem('posDev',id)}}catch(e){id=uid()}return id})();
+function devLabel(){const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X|Macintosh/.test(u)?'Mac':'其他';
+  const br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox|FxiOS/.test(u)?'Firefox':'瀏覽器';
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone?'（App）':'';return`${os}・${br}${app}`}
+let presT=null;
+function beat(){if(!me.email||document.hidden)return;FB.setDoc(DB.ref('presence',me.email+'__'+DEV),{email:me.email,dev:devLabel(),ts:Date.now(),ver:VERSION}).catch(()=>{})}
+function startPresence(){beat();clearInterval(presT);presT=setInterval(beat,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+  if(me.role==='admin')FB.onSnapshot(FB.collection(DB.fs,'presence'),snap=>{S.presence=snap.docs.map(d=>({id:d.id,...d.data()}));if(view==='setup')renderUsers()},()=>{});
+  setInterval(()=>{if(view==='setup'&&me.role==='admin')renderUsers()},60000)}
+function presHTML(email){const L=(S.presence||[]).filter(x=>x.email===email).sort((a,b)=>b.ts-a.ts);if(!L.length)return'<span class="mute">—</span>';const now=Date.now();
+  return L.slice(0,4).map(x=>{const on=now-x.ts<5*60000;return`<div style="white-space:nowrap;font-size:14px">${on?'<span class="tag">使用中</span>':`<span class="mute">最後使用 ${ymd(new Date(x.ts)).slice(5)} ${hm(x.ts)}</span>`}　${esc(x.dev||'')}${x.id.endsWith('__'+DEV)?' <span class="mute">（這台）</span>':''}</div>`}).join('')}
 function tick(){const d=new Date();$('#cDate').textContent=`${ymd(d)}　週${'日一二三四五六'[d.getDay()]}`;$('#cTime').textContent=hm(d)}
 function updateBadge(){const n=S.sales.filter(s=>!s.voided&&ymd(new Date(s.ts))===todayS()).length;const b=$('#todayCnt');b.hidden=!n;b.textContent=n}
 function renderBanners(){let h='';if(!DB.ok)h+=`<div class="banner w">⚠ 這個瀏覽器不能保存資料，重新整理後會消失。請用 Chrome 或 Edge 開啟正式版檔案。</div>`;if(S.set.sample)h+=`<div class="banner">目前是範例資料，可以先試用。正式使用前，到「設定」清除全部資料再建立商品。${me.role==='admin'?'<button id="goSetup">前往設定</button>':''}</div>`;const low=S.products.filter(p=>p.active!==false&&stockOf(p)<=(p.safety||0)).length,exp=S.products.filter(p=>p.batches.some(b=>b.qty>0&&b.exp&&daysTo(b.exp)<=S.set.near)).length;if(low||exp)h+=`<div class="banner">${low?`低庫存 <b>${low}</b> 項`:''}${low&&exp?'　':''}${exp?`近效期或過期 <b>${exp}</b> 項`:''}<button id="goStock">查看</button></div>`;$('#banners').innerHTML=h;const g=$('#goSetup');g&&(g.onclick=()=>location.hash='setup');const s=$('#goStock');s&&(s.onclick=()=>{pFilter=low?'low':'exp';location.hash='stock'})}
@@ -716,8 +728,8 @@ $('#bImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 async function wipe(){for(const s of COLS)await DB.clear(s);S.products=[];S.sales=[];S.moves=[];S.suppliers=[];S.receipts=[];oldSales=[];winSales=[]}
 /* 使用者名單 */
 const RN={admin:'管理者',staff:'櫃台',viewer:'家人（只能看）'};
-function renderUsers(){const L=[{email:OWNER,role:'admin',owner:true},...S.users.filter(u=>u.email!==OWNER).sort((a,b)=>a.email.localeCompare(b.email))];
-  $('#userList').innerHTML=`<table class="stack"><thead><tr><th>Gmail</th><th>權限</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.email)}${u.email===me.email?' <span class="tag">目前登入</span>':''}</td><td>${u.owner?'管理者（擁有者）':`<select data-ur="${esc(u.email)}" style="min-height:38px;padding:4px 10px">${Object.entries(RN).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}</td><td>${u.owner?'':`<button class="ghost" data-ud="${esc(u.email)}">移除</button>`}</td></tr>`).join('')}</tbody></table>`;
+function renderUsers(){if(!$('#userList'))return;const L=[{email:OWNER,role:'admin',owner:true},...S.users.filter(u=>u.email!==OWNER).sort((a,b)=>a.email.localeCompare(b.email))];
+  $('#userList').innerHTML=`<table class="stack"><thead><tr><th>Gmail</th><th>權限</th><th>使用狀態</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.email)}${u.email===me.email?' <span class="tag">目前登入</span>':''}</td><td>${u.owner?'管理者（擁有者）':`<select data-ur="${esc(u.email)}" style="min-height:38px;padding:4px 10px">${Object.entries(RN).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}</td><td>${presHTML(u.email)}</td><td>${u.owner?'':`<button class="ghost" data-ud="${esc(u.email)}">移除</button>`}</td></tr>`).join('')}</tbody></table>`;
   $('#userList').querySelectorAll('[data-ur]').forEach(x=>x.onchange=()=>{DB.put('users',{id:x.dataset.ur,email:x.dataset.ur,role:x.value});toast('已更新權限')});
   $('#userList').querySelectorAll('[data-ud]').forEach(x=>x.onclick=async()=>{if(await ask(`移除 ${esc(x.dataset.ud)}？之後這個帳號就不能登入。`,'移除',true)){DB.del('users',x.dataset.ud);renderUsers()}})}
 $('#uAdd').onclick=()=>{const e=$('#uEmail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('請輸入正確的 Gmail');if(e===OWNER||S.users.some(u=>u.email===e))return toast('這個帳號已經在名單裡');DB.put('users',{id:e,email:e,role:$('#uRole').value});$('#uEmail').value='';renderUsers();toast('已加入 '+e)};
@@ -767,7 +779,7 @@ function startSync(){winStart=salesFrom=parseD(todayS()).getTime()-WIN;const C=s
   FB.onSnapshot(FB.query(C('sales'),FB.where('ts','>=',winStart)),snap=>{winSales=snap.docs.map(d=>d.data());S.sales=oldSales.concat(winSales);done('sales');refresh()},syncErr);
   FB.onSnapshot(FB.query(C('moves'),FB.where('ts','>=',winStart)),snap=>{S.moves=snap.docs.map(d=>d.data());refresh()},syncErr);
   FB.onSnapshot(DB.ref('settings','main'),d=>{S.hasSet=d.exists();if(d.exists())Object.assign(S.set,d.data());done('settings');if(ready)applyName();refresh()},syncErr);
-  if(me.role==='admin')FB.onSnapshot(C('users'),snap=>{S.users=snap.docs.map(d=>d.data());refresh()},syncErr)}
+  startPresence();if(me.role==='admin')FB.onSnapshot(C('users'),snap=>{S.users=snap.docs.map(d=>d.data());refresh()},syncErr)}
 function ensureFrom(ts){return ensuring=ensuring.then(async()=>{if(ts>=salesFrom)return;const q=await FB.getDocs(FB.query(FB.collection(DB.fs,'sales'),FB.where('ts','>=',ts),FB.where('ts','<',salesFrom)));oldSales=oldSales.concat(q.docs.map(d=>d.data()));salesFrom=ts;S.sales=oldSales.concat(winSales)}).catch(syncErr)}
 function refresh(){if(!ready)return;clearTimeout(refreshT);refreshT=setTimeout(()=>{({pos:()=>{renderCats();renderGrid()},stock:renderProducts,receive:renderRecvLists,sales:renderSales,report:renderReport,setup:renderSetupLists})[view]();renderBanners();updateBadge()},150)}
 function boot(){applyName();applyRole();tick();setInterval(tick,15000);route();if(me.role==='admin'&&!S.hasSet&&!S.products.length)firstRun()}
@@ -777,7 +789,7 @@ function gate(kind,txt){$('#gate').hidden=false;$('#gMsg').innerHTML=kind==='log
   const auth=FB.getAuth(app);
   $('#gIn').onclick=()=>{const gp=new FB.GoogleAuthProvider();gp.setCustomParameters({prompt:'select_account'});return FB.signInWithPopup(auth,gp).catch(e=>{if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('登入失敗：'+errMsg(e))})};
   $('#gOut').onclick=()=>FB.signOut(auth);
-  window.__out=()=>FB.signOut(auth).then(()=>location.reload());
+  window.__out=()=>FB.deleteDoc(DB.ref('presence',me.email+'__'+DEV)).catch(()=>{}).then(()=>FB.signOut(auth)).then(()=>location.reload());
   FB.onAuthStateChanged(auth,async u=>{if(!u)return gate('login');const email=(u.email||'').toLowerCase();let role=email===OWNER?'admin':'';
     if(!role){try{const d=await FB.getDoc(DB.ref('users',email));if(d.exists())role=d.data().role}catch(e){}}
     if(!RN[role])return gate('denied',email);if(me.email)return;me={email,role};$('#gate').hidden=true;startSync()})})();
