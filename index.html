@@ -8,7 +8,10 @@
 <meta name="theme-color" content="#fdd3b5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="安麗藥師藥局POS">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -385,7 +388,7 @@ const todayS=()=>ymd(new Date());
 const daysTo=exp=>exp?Math.round((parseD(exp)-parseD(todayS()))/864e5):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const inFrame=(()=>{try{return self!==top}catch(e){return true}})();
-const VERSION='3.6';const VDATE='2026-12-15';
+const VERSION='3.7';const VDATE='2026-12-15';
 const CATS=['指示藥品','成藥','外用','保健品','醫療器材','日用品','其他'];
 const CICON={
  '指示藥品':['#fde3d0','#e9824a','<rect x="4" y="9" width="16" height="6.5" rx="3.25" transform="rotate(-35 12 12)"/><path d="M9.3 8.2l5.4 7.6" />'],
